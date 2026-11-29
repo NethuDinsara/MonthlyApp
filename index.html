@@ -36,6 +36,8 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <!-- html2pdf.js for Clean Executive PDF Generation -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <!-- Chart.js for Visual Breakdown Charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 
   <style>
     body {
@@ -112,6 +114,11 @@
           </select>
           <span class="pointer-events-none absolute inset-y-0 right-2 flex items-center text-slate-500 text-[10px]">▼</span>
         </div>
+
+        <!-- Start Next Month Button -->
+        <button onclick="openNextMonthModal()" class="px-2.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/70 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center gap-1 transition cursor-pointer" title="Roll over or reset monthly transactions for a new month">
+          <span>+ New Month</span>
+        </button>
 
         <!-- USD Rate Pill -->
         <button onclick="openModal('settings-modal')" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1 transition cursor-pointer" title="Configure USD/LKR Rate">
@@ -230,27 +237,39 @@
         </div>
       </div>
 
-      <!-- Unified Tap-to-Edit Transaction List -->
+      <!-- Unified Transaction List -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
-        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Transactions (<span class="kpi-period-label">2026-11</span>)</span>
-          <span class="text-[11px] text-slate-400">Tap any item to edit</span>
-        </div>
         <div id="unified-activity-list" class="divide-y divide-slate-100 dark:divide-slate-800">
           <!-- Rendered dynamically -->
         </div>
       </div>
 
-      <!-- Collapsible Spending Breakdown -->
-      <details class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-4 group">
+      <!-- Collapsible Spending Breakdown & Visual Charts -->
+      <details open class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-4 group">
         <summary class="flex items-center justify-between cursor-pointer list-none">
           <div>
-            <h2 class="text-sm font-bold text-slate-900 dark:text-white">Spending Insights &amp; Wants vs. Needs</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Tap to view category totals &amp; ratios</p>
+            <h2 class="text-sm font-bold text-slate-900 dark:text-white">Visual Charts, Spending &amp; Wants vs. Needs</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Category breakdown, Income vs. Expense &amp; ratios</p>
           </div>
           <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 group-open:rotate-180 transition-transform">▼</span>
         </summary>
         <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
+          <!-- Interactive Charts Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+              <div class="text-xs font-bold text-slate-700 dark:text-slate-200 mb-2">Expenses by Category</div>
+              <div class="relative h-48 w-full flex items-center justify-center">
+                <canvas id="chart-expense-categories"></canvas>
+              </div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+              <div class="text-xs font-bold text-slate-700 dark:text-slate-200 mb-2">Income vs. Expenses</div>
+              <div class="relative h-48 w-full flex items-center justify-center">
+                <canvas id="chart-income-expense"></canvas>
+              </div>
+            </div>
+          </div>
+
           <div class="flex items-center justify-between text-xs">
             <span class="text-slate-500">Expenses Excluding Savings:</span>
             <strong id="analytics-no-savings" class="text-slate-900 dark:text-white tabular-nums">LKR 225,850</strong>
@@ -436,6 +455,14 @@
           <div>
             <div class="text-[11px] text-slate-500">Est. Dividend (<span id="cse-yield-pct">5.85%</span>)</div>
             <div id="cse-total-div" class="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5">LKR 18,077.61</div>
+          </div>
+        </div>
+
+        <!-- Portfolio Allocation Chart -->
+        <div class="p-4 border-b border-slate-100 dark:border-slate-800">
+          <div class="text-xs font-bold text-slate-700 dark:text-slate-200 mb-2">Stock Portfolio Allocation (%)</div>
+          <div class="relative h-44 w-full">
+            <canvas id="chart-cse-allocation"></canvas>
           </div>
         </div>
 
@@ -746,6 +773,38 @@
     </div>
   </div>
 
+  <!-- 8. Start Next Month / Reset Monthly Data Modal -->
+  <div id="next-month-modal" class="fixed inset-x-4 bottom-4 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-full sm:max-w-md bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl z-50 hidden p-5 space-y-4">
+    <div class="flex items-center justify-between">
+      <div>
+        <h3 class="text-base font-bold text-slate-900 dark:text-white">Start Next Month / Reset Monthly</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Your Balance Sheet &amp; CSE Stocks stay untouched</p>
+      </div>
+      <button type="button" onclick="closeAllModals()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+    </div>
+
+    <div>
+      <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Target Month (YYYY-MM)</label>
+      <input type="month" id="next-month-input" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+    </div>
+
+    <div class="space-y-2.5">
+      <button type="button" onclick="executeMonthRollover('archive')" class="w-full p-3.5 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/80 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-left transition cursor-pointer">
+        <div class="text-xs sm:text-sm font-bold text-emerald-800 dark:text-emerald-300">1. Start Fresh Month (Recommended)</div>
+        <div class="text-[11px] text-emerald-700/80 dark:text-emerald-400/80 mt-0.5">Switches to the new month with LKR 0 income &amp; LKR 0 expenses while keeping past months in history &amp; Google Sheets.</div>
+      </button>
+
+      <button type="button" onclick="executeMonthRollover('wipe')" class="w-full p-3.5 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-left transition cursor-pointer">
+        <div class="text-xs sm:text-sm font-bold text-rose-700 dark:text-rose-300">2. Clear All Monthly Logs &amp; Start Fresh</div>
+        <div class="text-[11px] text-rose-600/80 dark:text-rose-400/80 mt-0.5">Deletes all previous income/expense rows completely and starts the selected month from a blank slate.</div>
+      </button>
+    </div>
+
+    <div class="flex justify-end pt-1">
+      <button type="button" onclick="closeAllModals()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold">Cancel</button>
+    </div>
+  </div>
+
   <!-- Hidden Printable Executive PDF Container -->
   <div id="pdf-export-wrapper" class="hidden"></div>
 
@@ -874,6 +933,9 @@
     let state = loadState();
     let confirmResetArmed = false;
     let activityFilter = 'ALL';
+    let categoryChartInstance = null;
+    let incExpChartInstance = null;
+    let cseChartInstance = null;
 
     function loadState() {
       try {
@@ -956,6 +1018,9 @@
       const now = new Date();
       const currentYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
       monthSet.add(currentYM);
+      if (state.selectedMonth && state.selectedMonth !== 'ALL') {
+        monthSet.add(state.selectedMonth);
+      }
 
       state.income.forEach(i => { if (i.date && i.date.length >= 7) monthSet.add(i.date.slice(0, 7)); });
       state.expenses.forEach(e => { if (e.date && e.date.length >= 7) monthSet.add(e.date.slice(0, 7)); });
@@ -1209,134 +1274,343 @@
       document.getElementById('wants-bar').style.width = `${wantsPct}%`;
 
       const catGrid = document.getElementById('category-breakdown-grid');
-      catGrid.innerHTML = EXPENSE_CATEGORIES.map(cat => {
-        const catSum = expenses.filter(e => e.category === cat).reduce((s, e) => s + (Number(e.amount) || 0), 0);
-        const pct = totalExp > 0 ? Math.round((catSum / totalExp) * 100) : 0;
+      const catTotals = EXPENSE_CATEGORIES.map(cat => ({
+        cat,
+        sum: expenses.filter(e => e.category === cat).reduce((s, e) => s + (Number(e.amount) || 0), 0)
+      }));
+
+      catGrid.innerHTML = catTotals.map(({ cat, sum }) => {
+        const pct = totalExp > 0 ? Math.round((sum / totalExp) * 100) : 0;
         return `
           <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate">${escapeHtml(cat)}</div>
               <div class="text-[11px] text-slate-400">${pct}% of spending</div>
             </div>
-            <div class="text-xs font-bold text-slate-900 dark:text-white tabular-nums shrink-0">${formatLKR(catSum, 0)}</div>
+            <div class="text-xs font-bold text-slate-900 dark:text-white tabular-nums shrink-0">${formatLKR(sum, 0)}</div>
           </div>
         `;
       }).join('');
+
+      renderActivityCharts(catTotals, expenses);
+    }
+
+    function renderActivityCharts(catTotals, expenses) {
+      if (typeof Chart === 'undefined') return;
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#cbd5e1' : '#475569';
+      const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.2)';
+
+      // 1. Expenses by Category Doughnut Chart
+      const catCanvas = document.getElementById('chart-expense-categories');
+      if (catCanvas) {
+        if (categoryChartInstance) categoryChartInstance.destroy();
+        const activeCats = catTotals.filter(c => c.sum > 0);
+        const labels = activeCats.length ? activeCats.map(c => c.cat) : ['No Expenses'];
+        const values = activeCats.length ? activeCats.map(c => c.sum) : [1];
+        const palette = activeCats.length
+          ? ['#4f46e5', '#f43f5e', '#10b981', '#f59e0b', '#8b5cf6', '#06b6d4', '#ec4899', '#64748b', '#84cc16']
+          : ['#cbd5e1'];
+
+        categoryChartInstance = new Chart(catCanvas, {
+          type: 'doughnut',
+          data: {
+            labels,
+            datasets: [{
+              data: values,
+              backgroundColor: palette,
+              borderWidth: 0,
+              hoverOffset: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: {
+              legend: {
+                position: 'right',
+                labels: { color: textColor, boxWidth: 10, font: { size: 10, family: 'Inter' } }
+              },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => activeCats.length ? ` ${ctx.label}: LKR ${Number(ctx.raw).toLocaleString()}` : ' No expenses recorded'
+                }
+              }
+            }
+          }
+        });
+      }
+
+      // 2. Income vs Expenses Bar Chart
+      const ieCanvas = document.getElementById('chart-income-expense');
+      if (ieCanvas) {
+        if (incExpChartInstance) incExpChartInstance.destroy();
+        const { income } = getFilteredTransactions();
+        const totalInc = income.reduce((s, i) => s + (Number(i.amount) || 0), 0);
+        const totalExp = expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const net = totalInc - totalExp;
+
+        incExpChartInstance = new Chart(ieCanvas, {
+          type: 'bar',
+          data: {
+            labels: ['Income', 'Expenses', 'Net Flow'],
+            datasets: [{
+              data: [totalInc, totalExp, net],
+              backgroundColor: [
+                '#10b981',
+                '#f43f5e',
+                net >= 0 ? '#4f46e5' : '#f59e0b'
+              ],
+              borderRadius: 8,
+              maxBarThickness: 38
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => ` LKR ${Number(ctx.raw).toLocaleString()}`
+                }
+              }
+            },
+            scales: {
+              x: { ticks: { color: textColor, font: { size: 11, family: 'Inter' } }, grid: { display: false } },
+              y: {
+                ticks: {
+                  color: textColor,
+                  font: { size: 10, family: 'Inter' },
+                  callback: (v) => v >= 1000 || v <= -1000 ? `${Math.round(v / 1000)}k` : v
+                },
+                grid: { color: gridColor }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    function renderCSEChart(cse) {
+      if (typeof Chart === 'undefined') return;
+      const canvas = document.getElementById('chart-cse-allocation');
+      if (!canvas) return;
+      if (cseChartInstance) cseChartInstance.destroy();
+
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#cbd5e1' : '#475569';
+      const sorted = [...cse.stocks].sort((a, b) => b.marketValue - a.marketValue);
+      const colors = ['#4f46e5', '#6366f1', '#8b5cf6', '#0ea5e9', '#10b981', '#14b8a6', '#f59e0b', '#f97316', '#ec4899', '#64748b', '#84cc16', '#a855f7'];
+
+      cseChartInstance = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels: sorted.map(s => s.ticker),
+          datasets: [{
+            label: 'Market Value (LKR)',
+            data: sorted.map(s => Number(s.marketValue.toFixed(2))),
+            backgroundColor: sorted.map((_, idx) => colors[idx % colors.length]),
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const st = sorted[ctx.dataIndex];
+                  return ` LKR ${Number(ctx.raw).toLocaleString()} (${st.allocationPct.toFixed(1)}%)`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: { ticks: { color: textColor, font: { size: 10, weight: 'bold', family: 'Inter' } }, grid: { display: false } },
+            y: {
+              ticks: {
+                color: textColor,
+                font: { size: 10, family: 'Inter' },
+                callback: (v) => `${Math.round(v / 1000)}k`
+              },
+              grid: { color: isDark ? 'rgba(148,163,184,0.12)' : 'rgba(148,163,184,0.2)' }
+            }
+          }
+        }
+      });
     }
 
     function renderTuition() {
-      const container = document.getElementById('tuition-grades-list');
+      const gradesList = document.getElementById('tuition-grades-list');
+      if (!gradesList) return;
       const totalStudents = state.tuition.grades.reduce((s, g) => s + (Number(g.students) || 0), 0);
-      const projected = totalStudents * (Number(state.tuition.feePerStudent) || 0);
+      const fee = Number(state.tuition.feePerStudent) || 0;
+      const projected = totalStudents * fee;
 
       document.getElementById('tuition-total-students').textContent = totalStudents;
-      document.getElementById('tuition-fee-input').value = state.tuition.feePerStudent;
+      document.getElementById('tuition-fee-input').value = fee;
       document.getElementById('tuition-projected-total').textContent = formatLKR(projected, 0);
 
-      container.innerHTML = state.tuition.grades.map((g, idx) => `
-        <div class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+      gradesList.innerHTML = state.tuition.grades.map((g, idx) => `
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
           <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">${escapeHtml(g.grade)}</span>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="adjustGradeStudents(${idx}, -1)" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 font-bold text-slate-600 dark:text-slate-200 hover:bg-slate-100 cursor-pointer">−</button>
-            <span class="w-6 text-center text-xs font-bold tabular-nums text-slate-900 dark:text-white">${g.students}</span>
-            <button type="button" onclick="adjustGradeStudents(${idx}, 1)" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 font-bold text-slate-600 dark:text-slate-200 hover:bg-slate-100 cursor-pointer">+</button>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="adjustGradeStudents(${idx}, -1)" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-xs font-bold hover:bg-slate-100 cursor-pointer">-</button>
+            <span class="w-7 text-center text-xs font-bold tabular-nums">${g.students}</span>
+            <button type="button" onclick="adjustGradeStudents(${idx}, 1)" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-xs font-bold hover:bg-slate-100 cursor-pointer">+</button>
           </div>
         </div>
       `).join('');
+    }
+
+    function adjustGradeStudents(idx, delta) {
+      const next = Math.max(0, (Number(state.tuition.grades[idx].students) || 0) + delta);
+      state.tuition.grades[idx].students = next;
+      renderAll();
+    }
+
+    function updateTuitionFee(val) {
+      state.tuition.feePerStudent = Math.max(0, Number(val) || 0);
+      renderAll();
     }
 
     function renderPipeline() {
       const inList = document.getElementById('pipeline-in-list');
       const outList = document.getElementById('pipeline-out-list');
+      if (!inList || !outList) return;
 
-      const totalIn = state.pipeline.incomeToCome.reduce((s, i) => s + (Number(i.amount) || 0), 0);
-      const totalOut = state.pipeline.expensesToPay.reduce((s, e) => s + (Number(e.amount) || 0), 0);
-      const net = totalIn - totalOut;
+      const inTotal = state.pipeline.incomeToCome.reduce((s, i) => s + (Number(i.amount) || 0), 0);
+      const outTotal = state.pipeline.expensesToPay.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const net = inTotal - outTotal;
 
-      document.getElementById('pipeline-in-total').textContent = formatNum(totalIn, 0);
-      document.getElementById('pipeline-out-total').textContent = formatNum(totalOut, 0);
+      document.getElementById('pipeline-in-total').textContent = formatNum(inTotal, 0);
+      document.getElementById('pipeline-out-total').textContent = formatNum(outTotal, 0);
       const netEl = document.getElementById('pipeline-net-total');
       netEl.textContent = `${net >= 0 ? '+' : ''}${formatLKR(net, 0)}`;
 
       inList.innerHTML = state.pipeline.incomeToCome.map((item, idx) => `
         <div class="flex items-center justify-between gap-2 text-xs">
-          <input type="text" value="${escapeHtml(item.name)}" onchange="updatePipelineItem('income', ${idx}, 'name', this.value)" class="bg-transparent border-b border-transparent focus:border-indigo-500 text-slate-700 dark:text-slate-200 font-medium w-full focus:outline-none py-0.5" />
-          <input type="number" value="${item.amount}" onchange="updatePipelineItem('income', ${idx}, 'amount', this.value)" class="w-24 text-right bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 font-bold tabular-nums text-slate-900 dark:text-white" />
-          <button type="button" onclick="removePipelineItem('income', ${idx})" class="text-slate-400 hover:text-rose-500 px-1 cursor-pointer" title="Remove">✕</button>
+          <input type="text" value="${escapeHtml(item.name)}" onchange="updatePipelineItem('income', ${idx}, 'name', this.value)" class="flex-1 min-w-0 bg-transparent border-b border-transparent focus:border-indigo-400 text-slate-700 dark:text-slate-200 focus:outline-none py-0.5" />
+          <input type="number" value="${item.amount}" onchange="updatePipelineItem('income', ${idx}, 'amount', this.value)" class="w-24 text-right bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 font-semibold tabular-nums" />
+          <button type="button" onclick="removePipelineItem('income', ${idx})" class="text-slate-400 hover:text-rose-500 px-1 cursor-pointer">✕</button>
         </div>
       `).join('');
 
       outList.innerHTML = state.pipeline.expensesToPay.map((item, idx) => `
         <div class="flex items-center justify-between gap-2 text-xs">
-          <input type="text" value="${escapeHtml(item.name)}" onchange="updatePipelineItem('expense', ${idx}, 'name', this.value)" class="bg-transparent border-b border-transparent focus:border-indigo-500 text-slate-700 dark:text-slate-200 font-medium w-full focus:outline-none py-0.5" />
-          <input type="number" value="${item.amount}" onchange="updatePipelineItem('expense', ${idx}, 'amount', this.value)" class="w-24 text-right bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 font-bold tabular-nums text-slate-900 dark:text-white" />
-          <button type="button" onclick="removePipelineItem('expense', ${idx})" class="text-slate-400 hover:text-rose-500 px-1 cursor-pointer" title="Remove">✕</button>
+          <input type="text" value="${escapeHtml(item.name)}" onchange="updatePipelineItem('expense', ${idx}, 'name', this.value)" class="flex-1 min-w-0 bg-transparent border-b border-transparent focus:border-indigo-400 text-slate-700 dark:text-slate-200 focus:outline-none py-0.5" />
+          <input type="number" value="${item.amount}" onchange="updatePipelineItem('expense', ${idx}, 'amount', this.value)" class="w-24 text-right bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 font-semibold tabular-nums" />
+          <button type="button" onclick="removePipelineItem('expense', ${idx})" class="text-slate-400 hover:text-rose-500 px-1 cursor-pointer">✕</button>
         </div>
       `).join('');
+    }
+
+    function updatePipelineItem(kind, idx, field, val) {
+      const list = kind === 'income' ? state.pipeline.incomeToCome : state.pipeline.expensesToPay;
+      if (!list[idx]) return;
+      list[idx][field] = field === 'amount' ? (Number(val) || 0) : val;
+      renderAll();
+    }
+
+    function addPipelineItem(kind) {
+      const list = kind === 'income' ? state.pipeline.incomeToCome : state.pipeline.expensesToPay;
+      list.push({ id: `pipe-${Date.now()}`, name: 'New item', amount: 0 });
+      renderAll();
+    }
+
+    function removePipelineItem(kind, idx) {
+      const list = kind === 'income' ? state.pipeline.incomeToCome : state.pipeline.expensesToPay;
+      list.splice(idx, 1);
+      renderAll();
     }
 
     function renderQuickNotes() {
-      const container = document.getElementById('quick-notes-list');
-      container.innerHTML = state.quickNotes.map((note, idx) => `
-        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-xs">
-          <input type="text" value="${escapeHtml(note.label)}" onchange="updateQuickNote(${idx}, 'label', this.value)" class="bg-transparent font-medium text-slate-700 dark:text-slate-200 w-full focus:outline-none" />
-          <input type="number" value="${note.amount}" onchange="updateQuickNote(${idx}, 'amount', this.value)" class="w-24 text-right bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 font-bold tabular-nums text-slate-900 dark:text-white" />
-          <button type="button" onclick="removeQuickNote(${idx})" class="text-slate-400 hover:text-rose-500 cursor-pointer">✕</button>
+      const list = document.getElementById('quick-notes-list');
+      if (!list) return;
+      list.innerHTML = state.quickNotes.map((n, idx) => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-xs">
+          <input type="text" value="${escapeHtml(n.label)}" onchange="updateQuickNote(${idx}, 'label', this.value)" class="flex-1 min-w-0 bg-transparent font-medium text-slate-700 dark:text-slate-200 focus:outline-none" />
+          <input type="number" value="${n.amount}" onchange="updateQuickNote(${idx}, 'amount', this.value)" class="w-24 text-right bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 font-bold tabular-nums" />
+          <button type="button" onclick="removeQuickNote(${idx})" class="text-slate-400 hover:text-rose-500 px-1 cursor-pointer">✕</button>
         </div>
       `).join('');
     }
 
+    function updateQuickNote(idx, field, val) {
+      if (!state.quickNotes[idx]) return;
+      state.quickNotes[idx][field] = field === 'amount' ? (Number(val) || 0) : val;
+      renderAll();
+    }
+
+    function addQuickNote() {
+      state.quickNotes.push({ id: `qn-${Date.now()}`, label: 'Account / Note', amount: 0 });
+      renderAll();
+    }
+
+    function removeQuickNote(idx) {
+      state.quickNotes.splice(idx, 1);
+      renderAll();
+    }
+
     function renderBalanceSheet(cse) {
+      const assetsList = document.getElementById('assets-list');
+      const liaList = document.getElementById('liabilities-list');
+      if (!assetsList || !liaList) return;
+
       const totalAssets = state.assets.reduce((s, a) => s + (Number(a.amount) || 0), 0);
       const totalLiabilities = state.liabilities.reduce((s, l) => s + (Number(l.amount) || 0), 0);
 
       document.getElementById('bs-total-assets').textContent = formatLKR(totalAssets, 2);
       document.getElementById('bs-total-liabilities').textContent = formatLKR(totalLiabilities, 2);
 
-      // Assets List
-      document.getElementById('assets-list').innerHTML = state.assets.map(a => `
-        <div onclick="${a.isCseLinked ? '' : `openBalanceItemModal('asset', '${a.id}')`}" class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 ${a.isCseLinked ? '' : 'hover:border-indigo-300 dark:hover:border-indigo-700 cursor-pointer'} transition">
+      assetsList.innerHTML = state.assets.map(a => `
+        <div onclick="${a.isCseLinked ? '' : `openBalanceItemModal('asset', '${a.id}')`}" class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs ${a.isCseLinked ? 'opacity-90' : 'hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer'}">
           <div>
-            <div class="text-xs font-bold text-slate-800 dark:text-slate-200">${escapeHtml(a.name)}</div>
-            ${a.isCseLinked ? '<div class="text-[10px] text-indigo-500 font-medium">Auto-linked to CSE Portfolio</div>' : ''}
+            <div class="font-semibold text-slate-800 dark:text-slate-100">${escapeHtml(a.name)}</div>
+            ${a.isCseLinked ? '<div class="text-[10px] text-indigo-500">Auto-calculated from CSE Portfolio</div>' : ''}
           </div>
-          <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white tabular-nums">${formatLKR(a.amount, 2)}</div>
+          <div class="font-bold text-slate-900 dark:text-white tabular-nums">${formatLKR(a.amount, 2)}</div>
         </div>
       `).join('');
 
-      // Liabilities List
-      document.getElementById('liabilities-list').innerHTML = state.liabilities.map(l => `
-        <div onclick="openBalanceItemModal('liability', '${l.id}')" class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 hover:border-orange-300 dark:hover:border-orange-700 cursor-pointer transition">
+      liaList.innerHTML = state.liabilities.map(l => `
+        <div onclick="openBalanceItemModal('liability', '${l.id}')" class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer flex items-center justify-between text-xs">
           <div>
-            <div class="text-xs font-bold text-slate-800 dark:text-slate-200">${escapeHtml(l.name)}</div>
+            <div class="font-semibold text-slate-800 dark:text-slate-100">${escapeHtml(l.name)}</div>
             ${l.schedule ? `<div class="text-[10px] text-slate-400">${escapeHtml(l.schedule)}</div>` : ''}
           </div>
-          <div class="text-xs sm:text-sm font-bold text-orange-600 dark:text-orange-400 tabular-nums">${formatLKR(l.amount, 2)}</div>
+          <div class="font-bold text-orange-600 dark:text-orange-400 tabular-nums">${formatLKR(l.amount, 2)}</div>
         </div>
       `).join('');
 
-      // Dad Fund Box
+      // Dad Fund Breakdown
       const dadList = document.getElementById('dad-fund-list');
-      const dadHeld = state.dadFundBreakdown
-        .filter(d => d.label !== 'Dad Due')
-        .reduce((s, d) => s + (Number(d.amount) || 0), 0);
-      document.getElementById('dad-fund-held').textContent = formatLKR(dadHeld, 0);
+      if (dadList) {
+        const held = state.dadFundBreakdown
+          .filter(d => d.label !== 'Dad Due')
+          .reduce((s, d) => s + (Number(d.amount) || 0), 0);
+        document.getElementById('dad-fund-held').textContent = formatLKR(held, 0);
 
-      dadList.innerHTML = state.dadFundBreakdown.map((d, idx) => `
-        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-xs">
-          <span class="font-medium text-slate-600 dark:text-slate-300">${escapeHtml(d.label)}</span>
-          <input type="number" value="${d.amount}" onchange="updateDadFund(${idx}, this.value)" class="w-28 text-right bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 font-bold tabular-nums text-slate-900 dark:text-white" />
-        </div>
-      `).join('');
+        dadList.innerHTML = state.dadFundBreakdown.map((item, idx) => `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-xs">
+            <span class="font-medium text-slate-700 dark:text-slate-200">${escapeHtml(item.label)}</span>
+            <input type="number" value="${item.amount}" onchange="updateDadFundItem(${idx}, this.value)" class="w-28 text-right bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 font-bold tabular-nums" />
+          </div>
+        `).join('');
+      }
 
-      // CSE Cards
+      // CSE Portfolio Summary & Cards
       document.getElementById('cse-total-value').textContent = formatLKR(cse.totalValue, 2);
       document.getElementById('cse-total-cost').textContent = formatLKR(cse.totalCost, 2);
       const gainEl = document.getElementById('cse-total-gain');
       gainEl.textContent = `${cse.totalGain >= 0 ? '+' : ''}${formatLKR(cse.totalGain, 2)}`;
       gainEl.className = `font-bold tabular-nums mt-0.5 ${cse.totalGain >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
-      document.getElementById('cse-total-div').textContent = formatLKR(cse.totalDiv, 2);
       document.getElementById('cse-yield-pct').textContent = `${cse.portfolioYield.toFixed(2)}%`;
+      document.getElementById('cse-total-div').textContent = formatLKR(cse.totalDiv, 2);
 
       const cseList = document.getElementById('cse-cards-list');
       if (cseList) {
@@ -1360,27 +1634,39 @@
           `;
         }).join('');
       }
+
+      renderCSEChart(cse);
+    }
+
+    function updateDadFundItem(idx, val) {
+      const amount = Number(val) || 0;
+      const item = state.dadFundBreakdown[idx];
+      if (!item) return;
+      item.amount = amount;
+
+      if (item.label === 'Dad Cash') {
+        const asset = state.assets.find(a => a.isDadCashLinked || a.id === 'ast-2');
+        if (asset) asset.amount = amount;
+      } else if (item.label === 'Dad Due') {
+        const lia = state.liabilities.find(l => l.isDadDueLinked || l.id === 'lia-4');
+        if (lia) lia.amount = amount;
+      }
+      renderAll();
     }
 
     // =========================================================================
-    // 5. INTERACTIVE ACTIONS & INLINE UPDATES
+    // 5. NAVIGATION, TABS & THEME
     // =========================================================================
-    document.getElementById('month-filter').addEventListener('change', (e) => {
-      state.selectedMonth = e.target.value;
-      renderAll();
-    });
-
-    function switchTab(tab) {
-      const views = ['activity', 'trackers', 'wealth'];
-      views.forEach(v => {
-        const panel = document.getElementById(`tab-${v}`);
-        const topBtn = document.getElementById(`tab-btn-${v}`);
-        const mobBtn = document.getElementById(`mob-nav-${v}`);
-        const active = v === tab;
+    function switchTab(tabName) {
+      ['activity', 'trackers', 'wealth'].forEach(t => {
+        const panel = document.getElementById(`tab-${t}`);
+        const deskBtn = document.getElementById(`tab-btn-${t}`);
+        const mobBtn = document.getElementById(`mob-nav-${t}`);
+        const active = t === tabName;
 
         if (panel) panel.classList.toggle('hidden', !active);
-        if (topBtn) {
-          topBtn.className = active
+        if (deskBtn) {
+          deskBtn.className = active
             ? 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm cursor-pointer'
             : 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer';
         }
@@ -1397,83 +1683,26 @@
       const isDark = html.classList.toggle('dark');
       html.classList.toggle('light', !isDark);
       document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
+      renderAll(false);
     }
 
-    function adjustGradeStudents(idx, delta) {
-      const g = state.tuition.grades[idx];
-      if (!g) return;
-      g.students = Math.max(0, (Number(g.students) || 0) + delta);
-      renderAll();
-    }
-
-    function updateTuitionFee(val) {
-      state.tuition.feePerStudent = Math.max(0, Number(val) || 0);
-      renderAll();
-    }
-
-    function updatePipelineItem(kind, idx, field, val) {
-      const list = kind === 'income' ? state.pipeline.incomeToCome : state.pipeline.expensesToPay;
-      if (!list[idx]) return;
-      list[idx][field] = field === 'amount' ? (Number(val) || 0) : val;
-      renderAll();
-    }
-
-    function addPipelineItem(kind) {
-      const list = kind === 'income' ? state.pipeline.incomeToCome : state.pipeline.expensesToPay;
-      list.push({ id: `pipe-${Date.now()}`, name: 'New Item', amount: 0 });
-      renderAll();
-    }
-
-    function removePipelineItem(kind, idx) {
-      const list = kind === 'income' ? state.pipeline.incomeToCome : state.pipeline.expensesToPay;
-      list.splice(idx, 1);
-      renderAll();
-    }
-
-    function updateQuickNote(idx, field, val) {
-      if (!state.quickNotes[idx]) return;
-      state.quickNotes[idx][field] = field === 'amount' ? (Number(val) || 0) : val;
-      renderAll();
-    }
-
-    function addQuickNote() {
-      state.quickNotes.push({ id: `qn-${Date.now()}`, label: 'Account / Note', amount: 0 });
-      renderAll();
-    }
-
-    function removeQuickNote(idx) {
-      state.quickNotes.splice(idx, 1);
-      renderAll();
-    }
-
-    function updateDadFund(idx, val) {
-      const entry = state.dadFundBreakdown[idx];
-      if (!entry) return;
-      const numVal = Number(val) || 0;
-      entry.amount = numVal;
-
-      if (entry.label === 'Dad Cash') {
-        const dadCashAsset = state.assets.find(a => a.isDadCashLinked || a.id === 'ast-2');
-        if (dadCashAsset) dadCashAsset.amount = numVal;
-      } else if (entry.label === 'Dad Due') {
-        const dadDueLiab = state.liabilities.find(l => l.isDadDueLinked || l.id === 'lia-4');
-        if (dadDueLiab) dadDueLiab.amount = numVal;
-      }
-      renderAll();
-    }
+    document.getElementById('month-filter').addEventListener('change', (e) => {
+      state.selectedMonth = e.target.value;
+      renderAll(false);
+    });
 
     // =========================================================================
-    // 6. MODAL CONTROLLERS (CRUD FOR INCOME, EXPENSE, STOCKS, BALANCE SHEET)
+    // 6. MODALS & CRUD ACTIONS
     // =========================================================================
     function openModal(id) {
-      closeAllModals();
       document.getElementById('modal-backdrop').classList.remove('hidden');
-      document.getElementById(id).classList.remove('hidden');
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
     }
 
     function closeAllModals() {
       document.getElementById('modal-backdrop').classList.add('hidden');
-      ['income-modal', 'expense-modal', 'stock-modal', 'bs-item-modal', 'data-modal', 'settings-modal', 'sync-modal'].forEach(id => {
+      ['income-modal', 'expense-modal', 'stock-modal', 'bs-item-modal', 'data-modal', 'settings-modal', 'sync-modal', 'next-month-modal'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
       });
@@ -1483,11 +1712,43 @@
     }
 
     function getDefaultEntryDate() {
-      if (state.selectedMonth && state.selectedMonth !== 'ALL') {
-        const today = new Date().toISOString().slice(0, 10);
-        return today.startsWith(state.selectedMonth) ? today : `${state.selectedMonth}-01`;
+      const today = new Date().toISOString().slice(0, 10);
+      if (state.selectedMonth && state.selectedMonth !== 'ALL' && !today.startsWith(state.selectedMonth)) {
+        return `${state.selectedMonth}-01`;
       }
-      return new Date().toISOString().slice(0, 10);
+      return today;
+    }
+
+    function openNextMonthModal() {
+      openModal('next-month-modal');
+      const base = (state.selectedMonth && state.selectedMonth !== 'ALL') ? state.selectedMonth : '2026-11';
+      const [yStr, mStr] = base.split('-');
+      let y = Number(yStr);
+      let m = Number(mStr) + 1;
+      if (m > 12) { m = 1; y += 1; }
+      document.getElementById('next-month-input').value = `${y}-${String(m).padStart(2, '0')}`;
+    }
+
+    function executeMonthRollover(mode) {
+      const targetYM = document.getElementById('next-month-input').value;
+      if (!targetYM) {
+        showToast('Please select a target month', 'error');
+        return;
+      }
+
+      if (mode === 'wipe') {
+        state.income = [];
+        state.expenses = [];
+        state.selectedMonth = targetYM;
+        closeAllModals();
+        renderAll();
+        showToast(`Cleared monthly logs & started ${targetYM} at LKR 0`);
+      } else {
+        state.selectedMonth = targetYM;
+        closeAllModals();
+        renderAll();
+        showToast(`Switched to ${targetYM} (past months kept in history)`);
+      }
     }
 
     // --- Income Modal ---
