@@ -42,7 +42,6 @@
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
-    /* Custom scrollbar for clean tables on mobile */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -57,7 +56,6 @@
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
-    /* Print styles fallback */
     @media print {
       .no-print, header, nav, #toast-container, #modal-backdrop {
         display: none !important;
@@ -76,521 +74,374 @@
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen pb-24 md:pb-12 transition-colors duration-200">
 
-  <!-- Toast / Message Banner (No alert() used anywhere) -->
+  <!-- Toast / Message Banner -->
   <div id="toast-container" class="fixed top-4 right-4 left-4 md:left-auto md:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- Top App Header -->
   <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 no-print">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <!-- Brand & Living Status -->
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white font-bold shadow-md shadow-indigo-500/20">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white text-sm font-bold shadow-sm">
           WL
         </div>
         <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">WealthLedger</h1>
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-white">WealthLedger</h1>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-              Living Sheet
+              Living
             </span>
           </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Continuous Personal Finance &amp; Net Worth</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Personal Finance &amp; Net Worth</p>
         </div>
       </div>
 
-      <!-- Controls: Month Filter, USD Rate, Theme, Actions -->
-      <div class="flex items-center gap-2 flex-wrap">
+      <!-- Header Controls -->
+      <div class="flex items-center gap-1.5 flex-wrap">
         <!-- Live Google Sheets Sync Status Pill -->
-        <button id="sync-status-btn" onclick="openSyncModal()" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer" title="Configure Live Google Sheets Sync">
+        <button id="sync-status-btn" onclick="openSyncModal()" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer" title="Configure Live Google Sheets Sync">
           <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
           <span id="sync-status-label" class="text-slate-700 dark:text-slate-200">Local Mode</span>
         </button>
 
         <!-- Month Selector -->
         <div class="relative">
-          <select id="month-filter" aria-label="Select Month" class="appearance-none bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-xs sm:text-sm font-semibold rounded-xl pl-3 pr-8 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+          <select id="month-filter" aria-label="Select Month" class="appearance-none bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-xs font-semibold rounded-xl pl-2.5 pr-7 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
             <!-- Populated dynamically -->
           </select>
-          <span class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-slate-500 text-xs">▼</span>
+          <span class="pointer-events-none absolute inset-y-0 right-2 flex items-center text-slate-500 text-[10px]">▼</span>
         </div>
 
         <!-- USD Rate Pill -->
-        <button onclick="openModal('settings-modal')" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5 transition" title="Configure USD/LKR Rate & Backups">
+        <button onclick="openModal('settings-modal')" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1 transition cursor-pointer" title="Configure USD/LKR Rate">
           <span>USD:</span>
           <span id="header-usd-rate" class="font-bold text-indigo-600 dark:text-indigo-400 tabular-nums">332.50</span>
         </button>
 
         <!-- Download PDF Button -->
-        <button onclick="downloadPDFReport()" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold shadow-sm shadow-indigo-500/20 flex items-center gap-1.5 transition cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-          <span>PDF Report</span>
+        <button onclick="downloadPDFReport()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-xs font-semibold shadow-sm flex items-center gap-1 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span>PDF</span>
         </button>
 
         <!-- Excel Sync / Data Menu -->
-        <button onclick="openModal('data-modal')" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition" title="Import / Export Excel & JSON">
+        <button onclick="openModal('data-modal')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer" title="Import / Export Excel & JSON">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
         </button>
 
         <!-- Dark Mode Toggle -->
-        <button onclick="toggleDarkMode()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition" title="Toggle Theme">
-          <span id="theme-icon" class="text-sm leading-none">🌙</span>
+        <button onclick="toggleDarkMode()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer" title="Toggle Theme">
+          <span id="theme-icon" class="text-xs leading-none">🌙</span>
         </button>
       </div>
     </div>
   </header>
 
   <!-- Main Content Container -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 space-y-6">
+  <main class="max-w-3xl mx-auto px-4 sm:px-6 pt-5 space-y-5">
 
-    <!-- Top Executive KPI Summary Bar -->
-    <section aria-label="Executive Financial KPIs" class="grid grid-cols-2 lg:grid-cols-6 gap-3 sm:gap-4">
-      <!-- Monthly Income -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Income (<span class="kpi-period-label">2026-11</span>)</span>
-          <span class="w-6 h-6 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xs font-bold">↑</span>
-        </div>
-        <div id="kpi-income" class="mt-2 text-base sm:text-lg font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">LKR 103,600</div>
-        <div id="kpi-income-usd" class="text-[11px] text-slate-400 tabular-nums">$311.58</div>
-      </div>
-
-      <!-- Monthly Expenses -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Expenses (<span class="kpi-period-label">2026-11</span>)</span>
-          <span class="w-6 h-6 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xs font-bold">↓</span>
-        </div>
-        <div id="kpi-expenses" class="mt-2 text-base sm:text-lg font-bold text-rose-600 dark:text-rose-400 tabular-nums">LKR 238,050</div>
-        <div id="kpi-expenses-nosave" class="text-[11px] text-slate-400 tabular-nums">Excl. savings: LKR 225,850</div>
-      </div>
-
-      <!-- Monthly Net Cash Flow -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Net Cash Flow</span>
-          <span class="w-6 h-6 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xs font-bold">≈</span>
-        </div>
-        <div id="kpi-net-cashflow" class="mt-2 text-base sm:text-lg font-bold text-rose-600 dark:text-rose-400 tabular-nums">-LKR 134,450</div>
-        <div id="kpi-net-cashflow-usd" class="text-[11px] text-slate-400 tabular-nums">-$404.36</div>
-      </div>
-
-      <!-- Total Assets -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Total Assets</span>
-          <span class="w-6 h-6 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs font-bold">◈</span>
-        </div>
-        <div id="kpi-assets" class="mt-2 text-base sm:text-lg font-bold text-slate-900 dark:text-white tabular-nums">LKR 661,158.60</div>
-        <div id="kpi-assets-usd" class="text-[11px] text-slate-400 tabular-nums">$1,988.45</div>
-      </div>
-
-      <!-- Total Liabilities -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Total Liabilities</span>
-          <span class="w-6 h-6 rounded-lg bg-orange-50 dark:bg-orange-950/60 text-orange-600 dark:text-orange-400 flex items-center justify-center text-xs font-bold">!</span>
-        </div>
-        <div id="kpi-liabilities" class="mt-2 text-base sm:text-lg font-bold text-orange-600 dark:text-orange-400 tabular-nums">LKR 535,600.00</div>
-        <div id="kpi-liabilities-usd" class="text-[11px] text-slate-400 tabular-nums">$1,610.83</div>
-      </div>
-
-      <!-- Net Worth -->
-      <div class="bg-gradient-to-br from-indigo-600 to-violet-700 rounded-2xl p-4 text-white shadow-md shadow-indigo-500/15">
+    <!-- Clean 3-Card Focus Strip -->
+    <section aria-label="Financial Snapshot" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <!-- Net Worth Hero -->
+      <div class="bg-gradient-to-br from-indigo-600 to-violet-700 rounded-2xl p-4 text-white shadow-md shadow-indigo-500/15 flex flex-col justify-between">
         <div class="flex items-center justify-between">
           <span class="text-xs font-medium text-indigo-100">Net Worth</span>
-          <span class="px-1.5 py-0.5 rounded-md bg-white/15 text-[10px] font-semibold">LIVE</span>
+          <span class="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-semibold">Assets − Debts</span>
         </div>
-        <div id="kpi-networth" class="mt-2 text-base sm:text-lg font-extrabold tabular-nums">LKR 125,558.60</div>
-        <div id="kpi-networth-usd" class="text-xs font-medium text-indigo-100 tabular-nums">USD $377.62</div>
+        <div class="mt-2">
+          <div id="kpi-networth" class="text-xl font-extrabold tabular-nums">LKR 125,558.60</div>
+          <div id="kpi-networth-usd" class="text-xs text-indigo-100 tabular-nums mt-0.5">USD $377.62</div>
+        </div>
+      </div>
+
+      <!-- Period Cash Flow -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Cash Flow (<span class="kpi-period-label">2026-11</span>)</span>
+          <span id="kpi-net-cashflow-usd" class="text-[11px] font-medium text-slate-400 tabular-nums">-$404.36</span>
+        </div>
+        <div id="kpi-net-cashflow" class="mt-2 text-xl font-extrabold text-rose-600 dark:text-rose-400 tabular-nums">-LKR 134,450</div>
+        <div class="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] tabular-nums">
+          <span class="text-emerald-600 dark:text-emerald-400 font-semibold">In: <span id="kpi-income">LKR 103,600</span></span>
+          <span class="text-rose-600 dark:text-rose-400 font-semibold">Out: <span id="kpi-expenses">LKR 238,050</span></span>
+        </div>
+      </div>
+
+      <!-- Assets vs Liabilities -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+        <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Assets vs. Liabilities</span>
+        <div class="mt-2 space-y-1.5 text-xs tabular-nums">
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500 dark:text-slate-400">Total Assets</span>
+            <span id="kpi-assets" class="font-bold text-slate-900 dark:text-white">LKR 661,158.60</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500 dark:text-slate-400">Total Debts</span>
+            <span id="kpi-liabilities" class="font-bold text-orange-600 dark:text-orange-400">LKR 535,600.00</span>
+          </div>
+        </div>
+        <div class="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-400 tabular-nums">
+          <span id="kpi-assets-usd">$1,988.45</span>
+          <span id="kpi-liabilities-usd">$1,610.83</span>
+        </div>
       </div>
     </section>
 
-    <!-- Desktop Tab Switcher + Quick Add Actions -->
-    <div class="flex flex-wrap items-center justify-between gap-3 no-print">
-      <div class="inline-flex p-1 rounded-2xl bg-slate-200/70 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
-        <button id="tab-btn-monthly" onclick="switchTab('monthly')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm cursor-pointer">
-          1. Monthly Money &amp; Trackers
+    <!-- Clean 3-Pill Navigation & Quick Add Buttons -->
+    <div class="flex flex-wrap items-center justify-between gap-2.5 no-print">
+      <div class="inline-flex p-1 rounded-2xl bg-slate-200/70 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 w-full sm:w-auto">
+        <button id="tab-btn-activity" onclick="switchTab('activity')" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm cursor-pointer">
+          Activity
         </button>
-        <button id="tab-btn-balance" onclick="switchTab('balance')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer">
-          2. Balance Sheet &amp; CSE Portfolio
+        <button id="tab-btn-trackers" onclick="switchTab('trackers')" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer">
+          Trackers
+        </button>
+        <button id="tab-btn-wealth" onclick="switchTab('wealth')" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer">
+          Net Worth &amp; Stocks
         </button>
       </div>
 
-      <!-- Quick Mobile-Friendly Action Buttons -->
-      <div class="flex items-center gap-2">
-        <button onclick="openIncomeModal()" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-1.5 transition cursor-pointer">
-          <span>+ Add Income</span>
+      <!-- Primary Log Buttons -->
+      <div class="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
+        <button onclick="openIncomeModal()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold shadow-sm text-center transition cursor-pointer">
+          + Income
         </button>
-        <button onclick="openExpenseModal()" class="px-3.5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-1.5 transition cursor-pointer">
-          <span>+ Add Expense</span>
+        <button onclick="openExpenseModal()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold shadow-sm text-center transition cursor-pointer">
+          + Expense
         </button>
       </div>
     </div>
 
     <!-- ===================================================================== -->
-    <!-- TAB 1: MONTHLY MONEY (Continuous Multi-Month Ledger & Trackers)        -->
+    <!-- VIEW 1: ACTIVITY (Unified Mobile-Friendly Transaction Feed)           -->
     <!-- ===================================================================== -->
-    <div id="tab-monthly" class="space-y-6">
+    <div id="tab-activity" class="space-y-4">
 
-      <!-- Row 1: Income Log & Category / Wants vs Needs Breakdown -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-        <!-- Income Log Card (5 cols) -->
-        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col">
-          <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-            <div>
-              <h2 class="text-base font-bold text-slate-900 dark:text-white">Income Ledger</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Tap any row to edit • Filtered by <span class="kpi-period-label font-semibold">2026-11</span></p>
-            </div>
-            <button onclick="openIncomeModal()" class="px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-xs font-semibold transition cursor-pointer">
-              + Income
-            </button>
-          </div>
-          <div class="overflow-x-auto flex-1">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="bg-slate-50/80 dark:bg-slate-800/50 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800">
-                  <th class="py-2.5 px-4 font-semibold">Date</th>
-                  <th class="py-2.5 px-3 font-semibold">Source</th>
-                  <th class="py-2.5 px-4 font-semibold text-right">Amount (LKR)</th>
-                  <th class="py-2.5 px-3 font-semibold text-right no-print">Edit</th>
-                </tr>
-              </thead>
-              <tbody id="income-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
-                <!-- Rendered dynamically -->
-              </tbody>
-              <tfoot>
-                <tr class="bg-emerald-50/50 dark:bg-emerald-950/30 font-bold text-sm border-t border-slate-200 dark:border-slate-800">
-                  <td colspan="2" class="py-3 px-4 text-slate-700 dark:text-slate-200">Total Filtered Income</td>
-                  <td id="income-table-total" class="py-3 px-4 text-right text-emerald-600 dark:text-emerald-400 tabular-nums">LKR 103,600</td>
-                  <td class="no-print"></td>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
+      <!-- Search & Filter Pill Bar -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+        <div class="relative flex-1">
+          <input type="text" id="activity-search" oninput="renderActivityFeed()" placeholder="Search transactions (e.g. tuition, petrol, manusha)..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 pl-3.5 pr-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
-
-        <!-- Category & Wants vs. Needs Breakdown Card (7 cols) -->
-        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-4 sm:p-5 flex flex-col justify-between space-y-5">
-          <div>
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <div>
-                <h2 class="text-base font-bold text-slate-900 dark:text-white">Spending Analytics &amp; Wants vs. Needs</h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Auto-computed from active month's expense entries</p>
-              </div>
-              <div class="flex items-center gap-2 text-xs">
-                <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-medium text-slate-700 dark:text-slate-300">
-                  Without Savings: <strong id="analytics-no-savings" class="text-slate-900 dark:text-white tabular-nums">LKR 225,850</strong>
-                </span>
-              </div>
-            </div>
-
-            <!-- Wants vs Needs Progress Bar -->
-            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 mb-4">
-              <div class="flex items-center justify-between text-xs font-semibold mb-2">
-                <span class="text-indigo-600 dark:text-indigo-400">Needs: <span id="needs-amount" class="tabular-nums">LKR 35,050</span> (<span id="needs-pct">14.7%</span>)</span>
-                <span class="text-amber-600 dark:text-amber-400">Wants: <span id="wants-amount" class="tabular-nums">LKR 203,000</span> (<span id="wants-pct">85.3%</span>)</span>
-              </div>
-              <div class="w-full h-3 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden flex">
-                <div id="needs-bar" class="bg-indigo-600 h-full transition-all duration-300" style="width: 15%"></div>
-                <div id="wants-bar" class="bg-amber-500 h-full transition-all duration-300" style="width: 85%"></div>
-              </div>
-            </div>
-
-            <!-- Category Breakdown Grid -->
-            <div id="category-breakdown-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <!-- Rendered dynamically -->
-            </div>
-          </div>
+        <div class="flex items-center gap-1.5 overflow-x-auto">
+          <button onclick="setActivityFilter('ALL')" id="af-all" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white cursor-pointer">All</button>
+          <button onclick="setActivityFilter('INCOME')" id="af-income" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer">Income</button>
+          <button onclick="setActivityFilter('EXPENSE')" id="af-expense" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer">Expenses</button>
         </div>
       </div>
 
-      <!-- Row 2: Full Expense Log -->
+      <!-- Unified Tap-to-Edit Transaction List -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
-        <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-base font-bold text-slate-900 dark:text-white">Expense Ledger</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Log any date across any month—filter switches automatically</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <select id="expense-cat-filter" onchange="renderExpenses()" class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium rounded-xl px-3 py-2 text-slate-700 dark:text-slate-200">
-              <option value="ALL">All Categories</option>
-            </select>
-            <button onclick="openExpenseModal()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition cursor-pointer">
-              + Add Expense
-            </button>
-          </div>
+        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Transactions (<span class="kpi-period-label">2026-11</span>)</span>
+          <span class="text-[11px] text-slate-400">Tap any item to edit</span>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-50/80 dark:bg-slate-800/50 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800">
-                <th class="py-3 px-4 font-semibold">Date</th>
-                <th class="py-3 px-3 font-semibold">Description</th>
-                <th class="py-3 px-3 font-semibold">Category</th>
-                <th class="py-3 px-3 font-semibold">Type</th>
-                <th class="py-3 px-3 font-semibold hidden md:table-cell">Notes</th>
-                <th class="py-3 px-4 font-semibold text-right">Amount (LKR)</th>
-                <th class="py-3 px-4 font-semibold text-right no-print">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="expense-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
-              <!-- Rendered dynamically -->
-            </tbody>
-            <tfoot>
-              <tr class="bg-rose-50/50 dark:bg-rose-950/30 font-bold text-sm border-t border-slate-200 dark:border-slate-800">
-                <td colspan="5" class="py-3 px-4 text-slate-700 dark:text-slate-200">Total Filtered Expenses</td>
-                <td id="expense-table-total" class="py-3 px-4 text-right text-rose-600 dark:text-rose-400 tabular-nums">LKR 238,050</td>
-                <td class="no-print"></td>
-              </tr>
-            </tfoot>
-          </table>
+        <div id="unified-activity-list" class="divide-y divide-slate-100 dark:divide-slate-800">
+          <!-- Rendered dynamically -->
         </div>
       </div>
 
-      <!-- Row 3: Tuition Fee Calculator, Upcoming Cash Flow Pipeline & Quick Loans/Savings Notes -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-        <!-- Tuition Fee Calculator (4 cols) -->
-        <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-4 sm:p-5 flex flex-col justify-between">
+      <!-- Collapsible Spending Breakdown -->
+      <details class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-4 group">
+        <summary class="flex items-center justify-between cursor-pointer list-none">
           <div>
-            <div class="flex items-center justify-between mb-3">
-              <div>
-                <h2 class="text-base font-bold text-slate-900 dark:text-white">Tuition Fee Calculator</h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Live student &amp; next-month projection</p>
-              </div>
-              <span class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 text-xs font-bold tabular-nums">
-                <span id="tuition-total-students">19</span> Students
-              </span>
+            <h2 class="text-sm font-bold text-slate-900 dark:text-white">Spending Insights &amp; Wants vs. Needs</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Tap to view category totals &amp; ratios</p>
+          </div>
+          <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 group-open:rotate-180 transition-transform">▼</span>
+        </summary>
+        <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-500">Expenses Excluding Savings:</span>
+            <strong id="analytics-no-savings" class="text-slate-900 dark:text-white tabular-nums">LKR 225,850</strong>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+            <div class="flex items-center justify-between text-xs font-semibold mb-2">
+              <span class="text-indigo-600 dark:text-indigo-400">Needs: <span id="needs-amount" class="tabular-nums">LKR 35,050</span> (<span id="needs-pct">14.7%</span>)</span>
+              <span class="text-amber-600 dark:text-amber-400">Wants: <span id="wants-amount" class="tabular-nums">LKR 203,000</span> (<span id="wants-pct">85.3%</span>)</span>
             </div>
-
-            <div class="space-y-2.5 mt-4" id="tuition-grades-list">
-              <!-- Editable grade inputs rendered here -->
-            </div>
-
-            <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-              <label for="tuition-fee-input" class="text-xs font-semibold text-slate-600 dark:text-slate-300">Fee per Student (LKR)</label>
-              <input id="tuition-fee-input" type="number" step="10" value="930" oninput="updateTuitionFee(this.value)" class="w-28 text-right bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 dark:text-white tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden flex">
+              <div id="needs-bar" class="bg-indigo-600 h-full transition-all duration-300" style="width: 15%"></div>
+              <div id="wants-bar" class="bg-amber-500 h-full transition-all duration-300" style="width: 85%"></div>
             </div>
           </div>
+          <div id="category-breakdown-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+      </details>
+    </div>
 
-          <div class="mt-5 p-3.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-900 flex items-center justify-between">
-            <div>
-              <div class="text-xs font-medium text-indigo-700 dark:text-indigo-300">Projected Next Month</div>
-              <div class="text-[11px] text-indigo-500 dark:text-indigo-400">Auto-calculated from active class</div>
-            </div>
-            <div id="tuition-projected-total" class="text-lg font-extrabold text-indigo-700 dark:text-indigo-300 tabular-nums">LKR 17,670</div>
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: TRACKERS (Tuition Calculator, Upcoming Pipeline & Notes)       -->
+    <!-- ===================================================================== -->
+    <div id="tab-trackers" class="hidden space-y-5">
+
+      <!-- Tuition Fee Calculator -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 dark:text-white">Tuition Calculator</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Adjust student counts &amp; monthly fee</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 text-xs font-bold tabular-nums">
+            <span id="tuition-total-students">19</span> Students
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3" id="tuition-grades-list">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+          <label for="tuition-fee-input" class="text-xs font-semibold text-slate-600 dark:text-slate-300">Fee per Student (LKR)</label>
+          <input id="tuition-fee-input" type="number" step="10" value="930" oninput="updateTuitionFee(this.value)" class="w-28 text-right bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 dark:text-white tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div class="mt-4 p-3.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-900 flex items-center justify-between">
+          <span class="text-xs font-semibold text-indigo-700 dark:text-indigo-300">Projected Next Month</span>
+          <span id="tuition-projected-total" class="text-base font-extrabold text-indigo-700 dark:text-indigo-300 tabular-nums">LKR 17,670</span>
+        </div>
+      </div>
+
+      <!-- Upcoming Cash Flow Pipeline -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 dark:text-white">Upcoming Cash Flow</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Expected receivables &amp; upcoming bills</p>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="addPipelineItem('income')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-semibold cursor-pointer">+ In</button>
+            <button onclick="addPipelineItem('expense')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-300 text-xs font-semibold cursor-pointer">+ Out</button>
           </div>
         </div>
 
-        <!-- Upcoming Cash Flow Pipeline (5 cols) -->
-        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-4 sm:p-5 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <div>
-                <h2 class="text-base font-bold text-slate-900 dark:text-white">Upcoming Cash Flow Pipeline</h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Expected receivables &amp; payables ahead</p>
-              </div>
-              <div class="flex gap-1.5">
-                <button onclick="addPipelineItem('income')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-semibold hover:bg-emerald-100 cursor-pointer">+ In</button>
-                <button onclick="addPipelineItem('expense')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-300 text-xs font-semibold hover:bg-rose-100 cursor-pointer">+ Out</button>
-              </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3">
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-800/50 p-3 border border-slate-100 dark:border-slate-800">
+            <div class="flex items-center justify-between text-xs font-bold text-emerald-600 dark:text-emerald-400 mb-2 pb-1.5 border-b border-slate-200/70 dark:border-slate-700">
+              <span>INCOME TO COME</span>
+              <span id="pipeline-in-total" class="tabular-nums">170,000</span>
             </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3">
-              <!-- Income to Come -->
-              <div class="rounded-xl bg-slate-50 dark:bg-slate-800/50 p-3 border border-slate-100 dark:border-slate-800">
-                <div class="flex items-center justify-between text-xs font-bold text-emerald-600 dark:text-emerald-400 mb-2 pb-1.5 border-b border-slate-200/70 dark:border-slate-700">
-                  <span>INCOME TO COME</span>
-                  <span id="pipeline-in-total" class="tabular-nums">170,000</span>
-                </div>
-                <div id="pipeline-in-list" class="space-y-2">
-                  <!-- Rendered dynamically -->
-                </div>
-              </div>
-
-              <!-- Expenses to Pay -->
-              <div class="rounded-xl bg-slate-50 dark:bg-slate-800/50 p-3 border border-slate-100 dark:border-slate-800">
-                <div class="flex items-center justify-between text-xs font-bold text-rose-600 dark:text-rose-400 mb-2 pb-1.5 border-b border-slate-200/70 dark:border-slate-700">
-                  <span>EXPENSES TO PAY</span>
-                  <span id="pipeline-out-total" class="tabular-nums">0</span>
-                </div>
-                <div id="pipeline-out-list" class="space-y-2">
-                  <!-- Rendered dynamically -->
-                </div>
-              </div>
-            </div>
+            <div id="pipeline-in-list" class="space-y-2"></div>
           </div>
 
-          <div class="mt-4 p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/70 dark:border-emerald-900 flex items-center justify-between">
-            <span class="text-xs font-semibold text-emerald-800 dark:text-emerald-300">Net Upcoming Pipeline Balance</span>
-            <span id="pipeline-net-total" class="text-base font-extrabold text-emerald-700 dark:text-emerald-300 tabular-nums">+LKR 170,000</span>
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-800/50 p-3 border border-slate-100 dark:border-slate-800">
+            <div class="flex items-center justify-between text-xs font-bold text-rose-600 dark:text-rose-400 mb-2 pb-1.5 border-b border-slate-200/70 dark:border-slate-700">
+              <span>EXPENSES TO PAY</span>
+              <span id="pipeline-out-total" class="tabular-nums">0</span>
+            </div>
+            <div id="pipeline-out-list" class="space-y-2"></div>
           </div>
         </div>
 
-        <!-- Quick Loans & Savings Notes (3 cols) -->
-        <div class="lg:col-span-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-4 sm:p-5 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <div>
-                <h2 class="text-base font-bold text-slate-900 dark:text-white">Quick Notes</h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Loans &amp; account memos</p>
-              </div>
-              <button onclick="addQuickNote()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-200 cursor-pointer">+ Note</button>
-            </div>
-            <div id="quick-notes-list" class="space-y-2.5 mt-3">
-              <!-- Rendered dynamically -->
-            </div>
-          </div>
-          <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-400">
-            All values editable inline and saved instantly on your device.
-          </div>
+        <div class="mt-4 p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/70 dark:border-emerald-900 flex items-center justify-between">
+          <span class="text-xs font-semibold text-emerald-800 dark:text-emerald-300">Net Upcoming Balance</span>
+          <span id="pipeline-net-total" class="text-base font-extrabold text-emerald-700 dark:text-emerald-300 tabular-nums">+LKR 170,000</span>
         </div>
+      </div>
 
+      <!-- Quick Notes -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 dark:text-white">Quick Memos &amp; Account Balances</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Personal notes for loans &amp; bank accounts</p>
+          </div>
+          <button onclick="addQuickNote()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold cursor-pointer">+ Note</button>
+        </div>
+        <div id="quick-notes-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3"></div>
       </div>
     </div>
 
     <!-- ===================================================================== -->
-    <!-- TAB 2: BALANCE SHEET & CSE EQUITY PORTFOLIO                           -->
+    <!-- VIEW 3: NET WORTH & CSE STOCKS                                        -->
     <!-- ===================================================================== -->
-    <div id="tab-balance" class="hidden space-y-6">
+    <div id="tab-wealth" class="hidden space-y-5">
 
-      <!-- Assets & Liabilities + Dad Fund Breakdown -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-        <!-- Assets Ledger (4 cols) -->
-        <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-4 sm:p-5 flex flex-col justify-between">
+      <!-- Assets & Liabilities Stacked Cleanly -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- Assets -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-4 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-3">
-              <div>
-                <h2 class="text-base font-bold text-slate-900 dark:text-white">Assets</h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400">CSE Portfolio auto-syncs live</p>
-              </div>
-              <button onclick="openBalanceItemModal('asset')" class="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 text-xs font-semibold hover:bg-indigo-100 cursor-pointer">+ Asset</button>
+              <h2 class="text-sm font-bold text-slate-900 dark:text-white">Assets</h2>
+              <button onclick="openBalanceItemModal('asset')" class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 text-xs font-semibold cursor-pointer">+ Add</button>
             </div>
-            <div id="assets-list" class="space-y-2.5 mt-3">
-              <!-- Rendered dynamically -->
-            </div>
+            <div id="assets-list" class="space-y-2"></div>
           </div>
-          <div class="mt-5 pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Assets</span>
-            <span id="bs-total-assets" class="text-base font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums">LKR 661,158.60</span>
+          <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-500">TOTAL ASSETS</span>
+            <span id="bs-total-assets" class="text-sm font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums">LKR 661,158.60</span>
           </div>
         </div>
 
-        <!-- Liabilities Ledger (5 cols) -->
-        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-4 sm:p-5 flex flex-col justify-between">
+        <!-- Liabilities -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-4 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-3">
-              <div>
-                <h2 class="text-base font-bold text-slate-900 dark:text-white">Liabilities &amp; Installments</h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Track balances &amp; monthly schedules</p>
-              </div>
-              <button onclick="openBalanceItemModal('liability')" class="px-3 py-1.5 rounded-xl bg-orange-50 dark:bg-orange-950 text-orange-600 dark:text-orange-400 text-xs font-semibold hover:bg-orange-100 cursor-pointer">+ Liability</button>
+              <h2 class="text-sm font-bold text-slate-900 dark:text-white">Liabilities &amp; Debts</h2>
+              <button onclick="openBalanceItemModal('liability')" class="px-2.5 py-1 rounded-lg bg-orange-50 dark:bg-orange-950 text-orange-600 dark:text-orange-400 text-xs font-semibold cursor-pointer">+ Add</button>
             </div>
-            <div id="liabilities-list" class="space-y-2.5 mt-3">
-              <!-- Rendered dynamically -->
-            </div>
+            <div id="liabilities-list" class="space-y-2"></div>
           </div>
-          <div class="mt-5 pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Liabilities</span>
-            <span id="bs-total-liabilities" class="text-base font-extrabold text-orange-600 dark:text-orange-400 tabular-nums">LKR 535,600.00</span>
-          </div>
-        </div>
-
-        <!-- Dad Fund Breakdown & Net Worth Box (3 cols) -->
-        <div class="lg:col-span-3 space-y-6 flex flex-col justify-between">
-          <!-- Dad Fund Breakdown -->
-          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-4 sm:p-5">
-            <div class="flex items-center justify-between mb-2">
-              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Dad Fund Breakdown</h3>
-              <span class="px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-[10px] font-bold">TRACKER</span>
-            </div>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3">Edit individual Dad Fund buckets</p>
-            <div id="dad-fund-list" class="space-y-2">
-              <!-- Rendered dynamically -->
-            </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
-              <span class="text-slate-500">Bank + Cash Held:</span>
-              <span id="dad-fund-held" class="font-bold text-slate-900 dark:text-white tabular-nums">LKR 232,000</span>
-            </div>
-          </div>
-
-          <!-- Net Worth Summary Card -->
-          <div class="bg-gradient-to-br from-slate-900 to-indigo-950 dark:from-indigo-950 dark:to-slate-900 text-white rounded-2xl p-5 shadow-md border border-indigo-500/20">
-            <div class="text-xs uppercase tracking-wider text-indigo-300 font-semibold">Net Worth Position</div>
-            <div id="bs-networth-lkr" class="mt-2 text-2xl font-extrabold tabular-nums">LKR 125,558.60</div>
-            <div id="bs-networth-usd" class="mt-1 text-sm font-semibold text-emerald-400 tabular-nums">USD $377.62</div>
-            <div class="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-slate-300">
-              <span>Exchange Rate</span>
-              <span class="font-semibold tabular-nums">1 USD = <span id="bs-usd-rate">332.50</span> LKR</span>
-            </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-500">TOTAL DEBTS</span>
+            <span id="bs-total-liabilities" class="text-sm font-extrabold text-orange-600 dark:text-orange-400 tabular-nums">LKR 535,600.00</span>
           </div>
         </div>
       </div>
 
-      <!-- CSE Equity Portfolio Section -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
-        <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+      <!-- Dad Fund Tracker Card -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-4">
+        <div class="flex items-center justify-between mb-3">
           <div>
-            <div class="flex items-center gap-2">
-              <h2 class="text-base font-bold text-slate-900 dark:text-white">CSE Stock Portfolio</h2>
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400">12 Holdings</span>
-            </div>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Tap any stock row to update Qty, Current Price, Buy Price, or Dividend/sh</p>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Dad Fund Breakdown</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Syncs automatically with Dad Cash &amp; Dad Due above</p>
           </div>
-          <button onclick="openStockModal()" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
-            + Add Stock
+          <div class="text-right text-xs">
+            <span class="text-slate-400">Held: </span>
+            <strong id="dad-fund-held" class="text-slate-900 dark:text-white tabular-nums">LKR 232,000</strong>
+          </div>
+        </div>
+        <div id="dad-fund-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <!-- Mobile-Friendly CSE Stock Cards -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900 dark:text-white">CSE Stock Portfolio</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Tap any stock to update price or quantity</p>
+          </div>
+          <button onclick="openStockModal()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">
+            + Stock
           </button>
         </div>
 
-        <!-- Portfolio KPI Strip -->
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 p-4 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-100 dark:border-slate-800">
+        <!-- Compact 4-Metric Portfolio Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-100 dark:border-slate-800 text-xs">
           <div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400">Purchase Cost</div>
-            <div id="cse-total-cost" class="text-sm font-bold text-slate-900 dark:text-white tabular-nums">LKR 309,172.27</div>
+            <div class="text-[11px] text-slate-500">Market Value</div>
+            <div id="cse-total-value" class="font-bold text-indigo-600 dark:text-indigo-400 tabular-nums mt-0.5">LKR 307,858.60</div>
           </div>
           <div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400">Market Value</div>
-            <div id="cse-total-value" class="text-sm font-bold text-indigo-600 dark:text-indigo-400 tabular-nums">LKR 307,858.60</div>
+            <div class="text-[11px] text-slate-500">Purchase Cost</div>
+            <div id="cse-total-cost" class="font-bold text-slate-900 dark:text-white tabular-nums mt-0.5">LKR 309,172.27</div>
           </div>
           <div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400">Unrealized Gain/Loss</div>
-            <div id="cse-total-gain" class="text-sm font-bold text-rose-600 dark:text-rose-400 tabular-nums">-LKR 1,313.67</div>
+            <div class="text-[11px] text-slate-500">Gain / Loss</div>
+            <div id="cse-total-gain" class="font-bold text-rose-600 dark:text-rose-400 tabular-nums mt-0.5">-LKR 1,313.67</div>
           </div>
           <div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400">Est. Annual Dividend</div>
-            <div id="cse-total-div" class="text-sm font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">LKR 18,077.61</div>
-          </div>
-          <div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400">Portfolio Yield</div>
-            <div id="cse-yield-pct" class="text-sm font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">5.85%</div>
+            <div class="text-[11px] text-slate-500">Est. Dividend (<span id="cse-yield-pct">5.85%</span>)</div>
+            <div id="cse-total-div" class="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5">LKR 18,077.61</div>
           </div>
         </div>
 
-        <!-- Responsive CSE Table -->
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-50/80 dark:bg-slate-800/50 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800">
-                <th class="py-3 px-4 font-semibold">Ticker / Company</th>
-                <th class="py-3 px-3 font-semibold text-right">Qty</th>
-                <th class="py-3 px-3 font-semibold text-right">Buy Price</th>
-                <th class="py-3 px-3 font-semibold text-right">Curr Price</th>
-                <th class="py-3 px-3 font-semibold text-right">Market Value</th>
-                <th class="py-3 px-3 font-semibold text-right">Gain / Loss</th>
-                <th class="py-3 px-3 font-semibold text-right">Alloc %</th>
-                <th class="py-3 px-3 font-semibold text-right">Ann. Div</th>
-                <th class="py-3 px-3 font-semibold text-right">Yield %</th>
-                <th class="py-3 px-3 font-semibold text-right hidden lg:table-cell">Target Avg</th>
-                <th class="py-3 px-4 font-semibold text-right no-print">Edit</th>
-              </tr>
-            </thead>
-            <tbody id="cse-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs sm:text-sm">
-              <!-- Rendered dynamically -->
-            </tbody>
-          </table>
+        <!-- Clean Stock List -->
+        <div id="cse-cards-list" class="divide-y divide-slate-100 dark:divide-slate-800">
+          <!-- Rendered dynamically -->
         </div>
       </div>
     </div>
@@ -600,25 +451,25 @@
   <!-- Sticky Mobile Bottom Navigation Bar -->
   <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 md:hidden no-print">
     <div class="grid grid-cols-5 h-16">
-      <button onclick="switchTab('monthly')" id="mob-nav-monthly" class="flex flex-col items-center justify-center gap-1 text-indigo-600 dark:text-indigo-400 font-semibold text-[11px]">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        <span>Monthly</span>
+      <button onclick="switchTab('activity')" id="mob-nav-activity" class="flex flex-col items-center justify-center gap-1 text-indigo-600 dark:text-indigo-400 font-semibold text-[11px]">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
+        <span>Activity</span>
       </button>
-      <button onclick="switchTab('balance')" id="mob-nav-balance" class="flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 font-medium text-[11px]">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-        <span>Balance</span>
+      <button onclick="switchTab('trackers')" id="mob-nav-trackers" class="flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 font-medium text-[11px]">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        <span>Trackers</span>
       </button>
       <button onclick="openExpenseModal()" class="flex flex-col items-center justify-center gap-1 text-rose-600 dark:text-rose-400 font-semibold text-[11px]">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
         <span>+ Expense</span>
       </button>
+      <button onclick="switchTab('wealth')" id="mob-nav-wealth" class="flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 font-medium text-[11px]">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        <span>Net Worth</span>
+      </button>
       <button onclick="openSyncModal()" class="flex flex-col items-center justify-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium text-[11px]">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
         <span>Sync</span>
-      </button>
-      <button onclick="downloadPDFReport()" class="flex flex-col items-center justify-center gap-1 text-slate-600 dark:text-slate-300 font-medium text-[11px]">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-        <span>PDF</span>
       </button>
     </div>
   </nav>
@@ -627,14 +478,13 @@
   <!-- MODALS (Income, Expense, Stock, Balance Sheet Item, Data Sync, Rate)  -->
   <!-- ===================================================================== -->
 
-  <!-- Modal Backdrop -->
   <div id="modal-backdrop" onclick="closeAllModals()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 hidden transition-opacity"></div>
 
   <!-- 1. Income Modal -->
   <div id="income-modal" class="fixed inset-x-4 bottom-4 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-full sm:max-w-md bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl z-50 hidden p-5">
     <div class="flex items-center justify-between mb-4">
       <h3 id="income-modal-title" class="text-base font-bold text-slate-900 dark:text-white">Add Income Entry</h3>
-      <button onclick="closeAllModals()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      <button type="button" onclick="closeAllModals()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
     </div>
     <form id="income-form" onsubmit="saveIncome(event)" class="space-y-4">
       <input type="hidden" id="income-edit-id" />
@@ -664,7 +514,7 @@
   <div id="expense-modal" class="fixed inset-x-4 bottom-4 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-full sm:max-w-md bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl z-50 hidden p-5 max-h-[90vh] overflow-y-auto">
     <div class="flex items-center justify-between mb-4">
       <h3 id="expense-modal-title" class="text-base font-bold text-slate-900 dark:text-white">Add Expense Entry</h3>
-      <button onclick="closeAllModals()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      <button type="button" onclick="closeAllModals()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
     </div>
     <form id="expense-form" onsubmit="saveExpense(event)" class="space-y-3.5">
       <input type="hidden" id="expense-edit-id" />
@@ -715,7 +565,7 @@
   <div id="stock-modal" class="fixed inset-x-4 bottom-4 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-full sm:max-w-md bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl z-50 hidden p-5 max-h-[90vh] overflow-y-auto">
     <div class="flex items-center justify-between mb-4">
       <h3 id="stock-modal-title" class="text-base font-bold text-slate-900 dark:text-white">Edit CSE Stock Holding</h3>
-      <button onclick="closeAllModals()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      <button type="button" onclick="closeAllModals()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
     </div>
     <form id="stock-form" onsubmit="saveStock(event)" class="space-y-3.5">
       <input type="hidden" id="stock-edit-id" />
@@ -767,7 +617,7 @@
   <div id="bs-item-modal" class="fixed inset-x-4 bottom-4 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-full sm:max-w-md bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl z-50 hidden p-5">
     <div class="flex items-center justify-between mb-4">
       <h3 id="bs-modal-title" class="text-base font-bold text-slate-900 dark:text-white">Edit Balance Sheet Item</h3>
-      <button onclick="closeAllModals()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      <button type="button" onclick="closeAllModals()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
     </div>
     <form id="bs-item-form" onsubmit="saveBalanceItem(event)" class="space-y-3.5">
       <input type="hidden" id="bs-item-kind" />
@@ -798,33 +648,29 @@
   <div id="data-modal" class="fixed inset-x-4 bottom-4 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-full sm:max-w-lg bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl z-50 hidden p-5 space-y-4">
     <div class="flex items-center justify-between">
       <h3 class="text-base font-bold text-slate-900 dark:text-white">Excel Sync &amp; Living Datasource</h3>
-      <button onclick="closeAllModals()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      <button type="button" onclick="closeAllModals()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
     </div>
     <p class="text-xs text-slate-500 dark:text-slate-400">
       Your changes save automatically in your browser. Use the tools below to sync with your <strong>.xlsx</strong> Excel workbook or transfer backups between devices.
     </p>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-      <!-- Export Excel -->
-      <button onclick="exportToExcel()" class="p-4 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-left transition cursor-pointer">
+      <button type="button" onclick="exportToExcel()" class="p-4 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-left transition cursor-pointer">
         <div class="text-sm font-bold text-emerald-700 dark:text-emerald-300">Export Excel (.xlsx)</div>
         <div class="text-[11px] text-emerald-600/80 dark:text-emerald-400/80 mt-1">Downloads Monthly-Money &amp; Balance-Sheet workbook</div>
       </button>
 
-      <!-- Import Excel -->
       <label class="p-4 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/70 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-left transition cursor-pointer block">
         <div class="text-sm font-bold text-indigo-700 dark:text-indigo-300">Import Excel (.xlsx)</div>
         <div class="text-[11px] text-indigo-600/80 dark:text-indigo-400/80 mt-1">Load updates from Spending Tracker .xlsx</div>
         <input type="file" accept=".xlsx,.xls" onchange="importFromExcel(event)" class="hidden" />
       </label>
 
-      <!-- Export JSON -->
-      <button onclick="exportJSON()" class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 text-left transition cursor-pointer">
+      <button type="button" onclick="exportJSON()" class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 text-left transition cursor-pointer">
         <div class="text-xs font-bold text-slate-800 dark:text-slate-200">Download JSON Backup</div>
         <div class="text-[11px] text-slate-500 mt-0.5">Full snapshot for phone/PC sync</div>
       </button>
 
-      <!-- Import JSON -->
       <label class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 text-left transition cursor-pointer block">
         <div class="text-xs font-bold text-slate-800 dark:text-slate-200">Restore JSON Backup</div>
         <div class="text-[11px] text-slate-500 mt-0.5">Load a saved .json snapshot</div>
@@ -833,10 +679,10 @@
     </div>
 
     <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-      <button onclick="confirmResetDefaults()" id="reset-btn" class="px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 text-xs font-semibold hover:bg-rose-100 transition cursor-pointer">
+      <button type="button" onclick="confirmResetDefaults()" id="reset-btn" class="px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 text-xs font-semibold hover:bg-rose-100 transition cursor-pointer">
         Reset to Nov 2026 Workbook Defaults
       </button>
-      <button onclick="closeAllModals()" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold">Done</button>
+      <button type="button" onclick="closeAllModals()" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold">Done</button>
     </div>
   </div>
 
@@ -844,7 +690,7 @@
   <div id="settings-modal" class="fixed inset-x-4 bottom-4 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-full sm:max-w-sm bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl z-50 hidden p-5 space-y-4">
     <div class="flex items-center justify-between">
       <h3 class="text-base font-bold text-slate-900 dark:text-white">Currency &amp; Preferences</h3>
-      <button onclick="closeAllModals()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      <button type="button" onclick="closeAllModals()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
     </div>
     <div>
       <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">USD to LKR Exchange Rate</label>
@@ -852,8 +698,8 @@
       <p class="text-[11px] text-slate-400 mt-1">Default workbook planning rate: 332.50 LKR/USD</p>
     </div>
     <div class="flex justify-end gap-2">
-      <button onclick="closeAllModals()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Cancel</button>
-      <button onclick="saveUsdRate()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Update Rate</button>
+      <button type="button" onclick="closeAllModals()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Cancel</button>
+      <button type="button" onclick="saveUsdRate()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Update Rate</button>
     </div>
   </div>
 
@@ -864,7 +710,7 @@
         <h3 class="text-base font-bold text-slate-900 dark:text-white">Google Sheets Live Sync</h3>
         <p class="text-xs text-slate-500 dark:text-slate-400">Connect your single continuous Google Sheet via Apps Script</p>
       </div>
-      <button onclick="closeAllModals()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      <button type="button" onclick="closeAllModals()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
     </div>
 
     <div class="space-y-3">
@@ -1027,198 +873,53 @@
     // =========================================================================
     let state = loadState();
     let confirmResetArmed = false;
+    let activityFilter = 'ALL';
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          return { ...structuredClone(DEFAULT_STATE), ...parsed };
-        }
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return { ...structuredClone(DEFAULT_STATE), ...parsed };
       } catch (e) {
-        console.warn('Fallback to default workbook state:', e);
+        return structuredClone(DEFAULT_STATE);
       }
-      return structuredClone(DEFAULT_STATE);
     }
 
     function saveState(triggerCloudSync = true) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
-        showToast('Could not save to browser storage.', 'error');
+        console.error('Local save failed:', e);
       }
       if (triggerCloudSync && syncConfig.url && syncConfig.pin && syncConfig.autoSync) {
         clearTimeout(syncDebounceTimer);
         setSyncStatus('syncing', 'Syncing...');
         syncDebounceTimer = setTimeout(() => {
           pushToGoogleSheet(false);
-        }, 900);
+        }, 1200);
       }
     }
 
-    function setSyncStatus(mode, text) {
-      const dot = document.getElementById('sync-status-dot');
-      const label = document.getElementById('sync-status-label');
-      if (!dot || !label) return;
-      label.textContent = text;
-      const colors = {
-        connected: 'bg-emerald-500',
-        syncing: 'bg-indigo-500 animate-ping',
-        error: 'bg-rose-500',
-        local: 'bg-amber-500'
-      };
-      dot.className = `w-2 h-2 rounded-full ${colors[mode] || colors.local}`;
-    }
-
-    function openSyncModal() {
-      openModal('sync-modal');
-      document.getElementById('sync-url-input').value = syncConfig.url || '';
-      document.getElementById('sync-pin-input').value = syncConfig.pin || '';
-      document.getElementById('sync-auto-toggle').checked = syncConfig.autoSync !== false;
-      document.getElementById('sync-last-time').textContent = syncConfig.lastSynced || 'Never';
-    }
-
-    function saveSyncConfig() {
-      syncConfig.url = document.getElementById('sync-url-input').value.trim();
-      syncConfig.pin = document.getElementById('sync-pin-input').value.trim();
-      syncConfig.autoSync = document.getElementById('sync-auto-toggle').checked;
-      persistSyncConfig();
-      if (syncConfig.url && syncConfig.pin) {
-        setSyncStatus('connected', 'Sheet Ready');
-        showToast('Sync credentials saved');
-      } else {
-        setSyncStatus('local', 'Local Mode');
-        showToast('Cleared sync credentials', 'info');
-      }
-    }
-
-    async function pullFromGoogleSheet(silent = false) {
-      if (document.getElementById('sync-url-input') && !document.getElementById('sync-modal').classList.contains('hidden')) {
-        saveSyncConfig();
-      }
-      if (!syncConfig.url || !syncConfig.pin) {
-        if (!silent) showToast('Enter Web App URL and Secret PIN first', 'error');
-        return;
-      }
-      setSyncStatus('syncing', 'Pulling...');
-      try {
-        const sep = syncConfig.url.includes('?') ? '&' : '?';
-        const res = await fetch(`${syncConfig.url}${sep}action=getAll&token=${encodeURIComponent(syncConfig.pin)}`);
-        const json = await res.json();
-        if (!json.ok) throw new Error(json.error || 'Sync failed');
-
-        const d = json.data || {};
-        if (Array.isArray(d.income) && d.income.length > 0) state.income = d.income;
-        if (Array.isArray(d.expenses) && d.expenses.length > 0) state.expenses = d.expenses;
-        if (Array.isArray(d.stocks) && d.stocks.length > 0) state.stocks = d.stocks;
-        if (Array.isArray(d.assets) && d.assets.length > 0) state.assets = d.assets;
-        if (Array.isArray(d.liabilities) && d.liabilities.length > 0) state.liabilities = d.liabilities;
-        if (d.usdRate) state.usdRate = Number(d.usdRate);
-        if (d.tuition && d.tuition.grades) state.tuition = d.tuition;
-        if (d.pipeline && d.pipeline.incomeToCome) state.pipeline = d.pipeline;
-        if (Array.isArray(d.quickNotes) && d.quickNotes.length > 0) state.quickNotes = d.quickNotes;
-        if (Array.isArray(d.dadFundBreakdown) && d.dadFundBreakdown.length > 0) state.dadFundBreakdown = d.dadFundBreakdown;
-
-        syncConfig.lastSynced = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        persistSyncConfig();
-        const lastEl = document.getElementById('sync-last-time');
-        if (lastEl) lastEl.textContent = syncConfig.lastSynced;
-
-        renderAll(false);
-        setSyncStatus('connected', 'Synced');
-        if (!silent) {
-          closeAllModals();
-          showToast('Pulled latest data from Google Sheet!');
-        }
-      } catch (err) {
-        console.error(err);
-        setSyncStatus('error', 'Sync Error');
-        if (!silent) showToast(`Pull failed: ${err.message}`, 'error');
-      }
-    }
-
-    async function pushToGoogleSheet(manual = true) {
-      if (manual && !document.getElementById('sync-modal').classList.contains('hidden')) {
-        saveSyncConfig();
-      }
-      if (!syncConfig.url || !syncConfig.pin) {
-        if (manual) showToast('Enter Web App URL and Secret PIN first', 'error');
-        return;
-      }
-      setSyncStatus('syncing', 'Syncing...');
-      try {
-        const res = await fetch(syncConfig.url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            token: syncConfig.pin,
-            action: 'syncAll',
-            state: state
-          })
-        });
-        const json = await res.json();
-        if (!json.ok) throw new Error(json.error || 'Push failed');
-
-        syncConfig.lastSynced = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        persistSyncConfig();
-        const lastEl = document.getElementById('sync-last-time');
-        if (lastEl) lastEl.textContent = syncConfig.lastSynced;
-
-        setSyncStatus('connected', 'Synced');
-        if (manual) {
-          closeAllModals();
-          showToast('All data pushed to Google Sheet!');
-        }
-      } catch (err) {
-        console.error(err);
-        setSyncStatus('error', 'Sync Error');
-        if (manual) showToast(`Push failed: ${err.message}`, 'error');
-      }
-    }
-
-    function formatLKR(val, decimals = 0) {
-      const num = Number(val) || 0;
-      const sign = num < 0 ? '-' : '';
-      const abs = Math.abs(num);
-      return `${sign}LKR ${abs.toLocaleString('en-US', {
-        minimumFractionDigits: decimals,
-        maximumFractionDigits: decimals
-      })}`;
-    }
-
-    function formatNum(val, decimals = 2) {
-      const num = Number(val) || 0;
-      return num.toLocaleString('en-US', {
+    function formatNum(val, decimals = 0) {
+      const n = Number(val) || 0;
+      return n.toLocaleString('en-US', {
         minimumFractionDigits: decimals,
         maximumFractionDigits: decimals
       });
     }
 
-    function formatUSD(lkrVal) {
-      const rate = Number(state.usdRate) || 332.50;
-      const usd = (Number(lkrVal) || 0) / rate;
-      const sign = usd < 0 ? '-' : '';
-      return `${sign}$${Math.abs(usd).toLocaleString('en-US', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      })}`;
+    function formatLKR(val, decimals = 0) {
+      const n = Number(val) || 0;
+      const sign = n < 0 ? '-' : '';
+      return `${sign}LKR ${formatNum(Math.abs(n), decimals)}`;
     }
 
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toast-container');
-      const el = document.createElement('div');
-      const bg = type === 'error'
-        ? 'bg-rose-600 text-white'
-        : type === 'info'
-          ? 'bg-slate-800 text-white'
-          : 'bg-emerald-600 text-white';
-      el.className = `${bg} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 pointer-events-auto transition-all duration-300`;
-      el.innerHTML = `<span>${message}</span>`;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        setTimeout(() => el.remove(), 300);
-      }, 2800);
+    function formatUSD(lkrVal) {
+      const rate = Number(state.usdRate) || 332.5;
+      const usd = (Number(lkrVal) || 0) / rate;
+      const sign = usd < 0 ? '-' : '';
+      return `${sign}$${formatNum(Math.abs(usd), 2)}`;
     }
 
     function escapeHtml(str) {
@@ -1229,10 +930,54 @@
         .replace(/"/g, '&quot;');
     }
 
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'info'
+          ? 'bg-slate-800 text-white'
+          : 'bg-emerald-600 text-white';
+      toast.className = `${colors} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center justify-between gap-3 pointer-events-auto transition-all duration-300`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
     // =========================================================================
-    // 3. CALCULATIONS (CSE, BALANCE SHEET, MONTHLY FILTERS)
+    // 3. CALCULATIONS & CONTINUOUS MONTH FILTERING
     // =========================================================================
-    function computePortfolioMetrics() {
+    function getAvailableMonths() {
+      const monthSet = new Set(['2026-11']);
+      const now = new Date();
+      const currentYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      monthSet.add(currentYM);
+
+      state.income.forEach(i => { if (i.date && i.date.length >= 7) monthSet.add(i.date.slice(0, 7)); });
+      state.expenses.forEach(e => { if (e.date && e.date.length >= 7) monthSet.add(e.date.slice(0, 7)); });
+
+      return Array.from(monthSet).sort().reverse();
+    }
+
+    function getFilteredTransactions() {
+      const m = state.selectedMonth;
+      if (m === 'ALL') {
+        return {
+          income: [...state.income],
+          expenses: [...state.expenses]
+        };
+      }
+      return {
+        income: state.income.filter(i => (i.date || '').startsWith(m)),
+        expenses: state.expenses.filter(e => (e.date || '').startsWith(m))
+      };
+    }
+
+    function computeCSEMetrics() {
       let totalCost = 0;
       let totalValue = 0;
       let totalDiv = 0;
@@ -1242,12 +987,17 @@
         const buy = Number(s.buyPrice) || 0;
         const curr = Number(s.currPrice) || 0;
         const div = Number(s.divPerShare) || 0;
+        const avgInv = Number(s.avgInvest) || 0;
 
         const cost = qty * buy;
         const marketValue = qty * curr;
         const gainLoss = marketValue - cost;
         const annualDiv = qty * div;
-        const yieldPct = marketValue > 0 ? (annualDiv / marketValue) * 100 : 0;
+        const dy = cost > 0 ? (annualDiv / cost) * 100 : 0;
+        const buyTarget = buy * 0.9;
+        const newAvg = (avgInv > 0 && curr > 0)
+          ? ((qty * buy) + avgInv) / (qty + (avgInv / curr))
+          : null;
 
         totalCost += cost;
         totalValue += marketValue;
@@ -1259,7 +1009,9 @@
           marketValue,
           gainLoss,
           annualDiv,
-          yieldPct
+          dy,
+          buyTarget,
+          newAvg
         };
       });
 
@@ -1268,8 +1020,12 @@
       });
 
       const totalGain = totalValue - totalCost;
-      // Match workbook's ~5.85% portfolio dividend yield calculation (Annual Div / Purchase Cost or Market Value)
       const portfolioYield = totalCost > 0 ? (totalDiv / totalCost) * 100 : 0;
+
+      const cseAsset = state.assets.find(a => a.isCseLinked);
+      if (cseAsset) {
+        cseAsset.amount = Number(totalValue.toFixed(2));
+      }
 
       return {
         stocks: enriched,
@@ -1281,57 +1037,14 @@
       };
     }
 
-    function getAvailableMonths() {
-      const set = new Set(['2026-11']);
-      const currentYM = new Date().toISOString().slice(0, 7);
-      set.add(currentYM);
-      state.income.forEach(i => { if (i.date && i.date.length >= 7) set.add(i.date.slice(0, 7)); });
-      state.expenses.forEach(e => { if (e.date && e.date.length >= 7) set.add(e.date.slice(0, 7)); });
-      return Array.from(set).sort().reverse();
-    }
-
-    function getFilteredTransactions() {
-      const m = state.selectedMonth;
-      if (m === 'ALL') {
-        return {
-          income: [...state.income].sort((a, b) => b.date.localeCompare(a.date)),
-          expenses: [...state.expenses].sort((a, b) => b.date.localeCompare(a.date))
-        };
-      }
-      return {
-        income: state.income.filter(i => (i.date || '').startsWith(m)).sort((a, b) => b.date.localeCompare(a.date)),
-        expenses: state.expenses.filter(e => (e.date || '').startsWith(m)).sort((a, b) => b.date.localeCompare(a.date))
-      };
-    }
-
     // =========================================================================
-    // 4. RENDERING ENGINE
+    // 4. MASTER RENDER PIPELINE
     // =========================================================================
     function renderAll(triggerCloudSync = true) {
-      // Sync CSE value into linked Asset row
-      const cse = computePortfolioMetrics();
-      const cseAsset = state.assets.find(a => a.isCseLinked);
-      if (cseAsset) {
-        cseAsset.amount = Number(cse.totalValue.toFixed(2));
-      }
-
-      // Sync Dad Cash & Dad Due into Balance Sheet Assets/Liabilities
-      const dadCashRow = state.dadFundBreakdown.find(x => x.label === 'Dad Cash');
-      const linkedDadCashAsset = state.assets.find(a => a.isDadCashLinked);
-      if (dadCashRow && linkedDadCashAsset) {
-        linkedDadCashAsset.amount = Number(dadCashRow.amount) || 0;
-      }
-
-      const dadDueRow = state.dadFundBreakdown.find(x => x.label === 'Dad Due');
-      const linkedDadDueLia = state.liabilities.find(l => l.isDadDueLinked);
-      if (dadDueRow && linkedDadDueLia) {
-        linkedDadDueLia.amount = Number(dadDueRow.amount) || 0;
-      }
-
+      const cse = computeCSEMetrics();
       renderMonthSelector();
       renderKPIs(cse);
-      renderIncome();
-      renderExpenses();
+      renderActivityFeed();
       renderAnalytics();
       renderTuition();
       renderPipeline();
@@ -1341,180 +1054,171 @@
     }
 
     function renderMonthSelector() {
-      const sel = document.getElementById('month-filter');
+      const select = document.getElementById('month-filter');
+      if (!select) return;
       const months = getAvailableMonths();
       if (state.selectedMonth !== 'ALL' && !months.includes(state.selectedMonth)) {
         state.selectedMonth = months[0] || '2026-11';
       }
 
-      let html = `<option value="ALL" ${state.selectedMonth === 'ALL' ? 'selected' : ''}>All Months (Continuous)</option>`;
-      months.forEach(ym => {
-        const [y, mo] = ym.split('-');
-        const label = new Date(Number(y), Number(mo) - 1, 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-        html += `<option value="${ym}" ${state.selectedMonth === ym ? 'selected' : ''}>${ym} (${label})</option>`;
-      });
-      sel.innerHTML = html;
+      let optionsHtml = months.map(ym => {
+        const [y, m] = ym.split('-');
+        const dateObj = new Date(Number(y), Number(m) - 1, 1);
+        const label = dateObj.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+        return `<option value="${ym}" ${state.selectedMonth === ym ? 'selected' : ''}>${label} (${ym})</option>`;
+      }).join('');
 
-      const periodText = state.selectedMonth === 'ALL' ? 'All Time' : state.selectedMonth;
+      optionsHtml += `<option value="ALL" ${state.selectedMonth === 'ALL' ? 'selected' : ''}>All Months (Continuous)</option>`;
+      select.innerHTML = optionsHtml;
+
       document.querySelectorAll('.kpi-period-label').forEach(el => {
-        el.textContent = periodText;
+        el.textContent = state.selectedMonth === 'ALL' ? 'All Time' : state.selectedMonth;
       });
+      const usdHeader = document.getElementById('header-usd-rate');
+      if (usdHeader) usdHeader.textContent = Number(state.usdRate).toFixed(2);
     }
 
     function renderKPIs(cse) {
       const { income, expenses } = getFilteredTransactions();
-      const totalInc = income.reduce((sum, x) => sum + (Number(x.amount) || 0), 0);
-      const totalExp = expenses.reduce((sum, x) => sum + (Number(x.amount) || 0), 0);
-      const savingsExp = expenses
-        .filter(x => x.category === 'Investments and saving')
-        .reduce((sum, x) => sum + (Number(x.amount) || 0), 0);
-      const expWithoutSavings = totalExp - savingsExp;
-      const netCashFlow = totalInc - totalExp;
+      const totalInc = income.reduce((sum, i) => sum + (Number(i.amount) || 0), 0);
+      const totalExp = expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+      const netFlow = totalInc - totalExp;
 
       const totalAssets = state.assets.reduce((sum, a) => sum + (Number(a.amount) || 0), 0);
       const totalLiabilities = state.liabilities.reduce((sum, l) => sum + (Number(l.amount) || 0), 0);
       const netWorth = totalAssets - totalLiabilities;
 
-      document.getElementById('header-usd-rate').textContent = Number(state.usdRate).toFixed(2);
       document.getElementById('kpi-income').textContent = formatLKR(totalInc, 0);
-      document.getElementById('kpi-income-usd').textContent = formatUSD(totalInc);
-
       document.getElementById('kpi-expenses').textContent = formatLKR(totalExp, 0);
-      document.getElementById('kpi-expenses-nosave').textContent = `Excl. savings: ${formatLKR(expWithoutSavings, 0)}`;
 
-      const cfEl = document.getElementById('kpi-net-cashflow');
-      cfEl.textContent = formatLKR(netCashFlow, 0);
-      cfEl.className = `mt-2 text-base sm:text-lg font-bold tabular-nums ${netCashFlow >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
-      document.getElementById('kpi-net-cashflow-usd').textContent = formatUSD(netCashFlow);
+      const netFlowEl = document.getElementById('kpi-net-cashflow');
+      netFlowEl.textContent = `${netFlow > 0 ? '+' : ''}${formatLKR(netFlow, 0)}`;
+      netFlowEl.className = `mt-2 text-xl font-extrabold tabular-nums ${netFlow >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
+      document.getElementById('kpi-net-cashflow-usd').textContent = formatUSD(netFlow);
 
       document.getElementById('kpi-assets').textContent = formatLKR(totalAssets, 2);
-      document.getElementById('kpi-assets-usd').textContent = formatUSD(totalAssets);
+      document.getElementById('kpi-assets-usd').textContent = `Assets: ${formatUSD(totalAssets)}`;
 
       document.getElementById('kpi-liabilities').textContent = formatLKR(totalLiabilities, 2);
-      document.getElementById('kpi-liabilities-usd').textContent = formatUSD(totalLiabilities);
+      document.getElementById('kpi-liabilities-usd').textContent = `Debts: ${formatUSD(totalLiabilities)}`;
 
       document.getElementById('kpi-networth').textContent = formatLKR(netWorth, 2);
       document.getElementById('kpi-networth-usd').textContent = `USD ${formatUSD(netWorth)}`;
     }
 
-    function renderIncome() {
-      const { income } = getFilteredTransactions();
-      const tbody = document.getElementById('income-table-body');
-      const total = income.reduce((s, x) => s + (Number(x.amount) || 0), 0);
-
-      if (income.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-xs text-slate-400">No income entries for this period. Tap "+ Income" to log one.</td></tr>`;
-      } else {
-        tbody.innerHTML = income.map(item => `
-          <tr onclick="openIncomeModal('${item.id}')" class="hover:bg-slate-50 dark:hover:bg-slate-800/60 transition cursor-pointer">
-            <td class="py-3 px-4 text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums">${escapeHtml(item.date)}</td>
-            <td class="py-3 px-3 font-semibold text-slate-800 dark:text-slate-100">${escapeHtml(item.source)}</td>
-            <td class="py-3 px-4 text-right font-bold text-emerald-600 dark:text-emerald-400 tabular-nums whitespace-nowrap">${formatLKR(item.amount, 0)}</td>
-            <td class="py-3 px-3 text-right no-print">
-              <span class="text-xs text-indigo-600 dark:text-indigo-400 font-semibold">Edit</span>
-            </td>
-          </tr>
-        `).join('');
-      }
-      document.getElementById('income-table-total').textContent = formatLKR(total, 0);
+    function setActivityFilter(type) {
+      activityFilter = type;
+      ['ALL', 'INCOME', 'EXPENSE'].forEach(t => {
+        const btn = document.getElementById(`af-${t.toLowerCase()}`);
+        if (!btn) return;
+        btn.className = t === type
+          ? 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white cursor-pointer'
+          : 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer';
+      });
+      renderActivityFeed();
     }
 
-    function renderExpenses() {
-      const { expenses } = getFilteredTransactions();
-      const catFilterSel = document.getElementById('expense-cat-filter');
-      const currentCat = catFilterSel.value || 'ALL';
+    function renderActivityFeed() {
+      const { income, expenses } = getFilteredTransactions();
+      const query = (document.getElementById('activity-search')?.value || '').trim().toLowerCase();
 
-      // Populate category filter options once
-      if (catFilterSel.options.length <= 1) {
-        EXPENSE_CATEGORIES.forEach(c => {
-          const opt = document.createElement('option');
-          opt.value = c;
-          opt.textContent = c;
-          catFilterSel.appendChild(opt);
-        });
+      const combined = [];
+      if (activityFilter === 'ALL' || activityFilter === 'INCOME') {
+        income.forEach(i => combined.push({
+          kind: 'INCOME',
+          id: i.id,
+          date: i.date,
+          title: i.source,
+          subtitle: 'Income',
+          amount: Number(i.amount) || 0
+        }));
+      }
+      if (activityFilter === 'ALL' || activityFilter === 'EXPENSE') {
+        expenses.forEach(e => combined.push({
+          kind: 'EXPENSE',
+          id: e.id,
+          date: e.date,
+          title: e.description,
+          subtitle: `${e.category} • ${e.type}`,
+          amount: Number(e.amount) || 0
+        }));
       }
 
-      const filtered = currentCat === 'ALL'
-        ? expenses
-        : expenses.filter(e => e.category === currentCat);
+      const filtered = combined
+        .filter(item => !query || item.title.toLowerCase().includes(query) || item.subtitle.toLowerCase().includes(query))
+        .sort((a, b) => b.date.localeCompare(a.date));
 
-      const tbody = document.getElementById('expense-table-body');
-      const total = filtered.reduce((s, x) => s + (Number(x.amount) || 0), 0);
-
+      const container = document.getElementById('unified-activity-list');
+      if (!container) return;
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-xs text-slate-400">No expenses found for this filter. Tap "+ Add Expense" to log one.</td></tr>`;
-      } else {
-        tbody.innerHTML = filtered.map(item => {
-          const badgeClass = item.type === 'Needs'
-            ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800'
-            : 'bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300 border-amber-200 dark:border-amber-800';
-          return `
-            <tr onclick="openExpenseModal('${item.id}')" class="hover:bg-slate-50 dark:hover:bg-slate-800/60 transition cursor-pointer">
-              <td class="py-3 px-4 text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums">${escapeHtml(item.date)}</td>
-              <td class="py-3 px-3 font-semibold text-slate-800 dark:text-slate-100">${escapeHtml(item.description)}</td>
-              <td class="py-3 px-3 text-xs text-slate-600 dark:text-slate-300">${escapeHtml(item.category)}</td>
-              <td class="py-3 px-3">
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${badgeClass}">${escapeHtml(item.type)}</span>
-              </td>
-              <td class="py-3 px-3 text-xs text-slate-400 hidden md:table-cell">${escapeHtml(item.notes || '—')}</td>
-              <td class="py-3 px-4 text-right font-bold text-rose-600 dark:text-rose-400 tabular-nums whitespace-nowrap">${formatLKR(item.amount, 0)}</td>
-              <td class="py-3 px-4 text-right no-print">
-                <span class="text-xs text-indigo-600 dark:text-indigo-400 font-semibold">Edit</span>
-              </td>
-            </tr>
-          `;
-        }).join('');
+        container.innerHTML = `<div class="py-10 px-4 text-center text-xs text-slate-400">No matching transactions. Tap <strong>+ Income</strong> or <strong>+ Expense</strong> above to add one.</div>`;
+        return;
       }
-      document.getElementById('expense-table-total').textContent = formatLKR(total, 0);
+
+      container.innerHTML = filtered.map(item => {
+        const isInc = item.kind === 'INCOME';
+        const onClick = isInc ? `openIncomeModal('${item.id}')` : `openExpenseModal('${item.id}')`;
+        const iconBg = isInc
+          ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400'
+          : 'bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400';
+        const amtColor = isInc
+          ? 'text-emerald-600 dark:text-emerald-400'
+          : 'text-rose-600 dark:text-rose-400';
+
+        return `
+          <div onclick="${onClick}" class="px-4 py-3.5 hover:bg-slate-50 dark:hover:bg-slate-800/60 active:bg-slate-100 dark:active:bg-slate-800 transition cursor-pointer flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl ${iconBg} flex items-center justify-center text-sm font-bold shrink-0">
+                ${isInc ? '↑' : '↓'}
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm font-semibold text-slate-900 dark:text-white truncate">${escapeHtml(item.title)}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(item.date)} • ${escapeHtml(item.subtitle)}</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-sm font-bold ${amtColor} tabular-nums">${isInc ? '+' : '-'}${formatLKR(item.amount, 0)}</div>
+              <div class="text-[10px] text-slate-400">Tap to edit</div>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function renderAnalytics() {
       const { expenses } = getFilteredTransactions();
-      const total = expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
-      const savings = expenses
+      const totalExp = expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const savingsTotal = expenses
         .filter(e => e.category === 'Investments and saving')
         .reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const expNoSave = totalExp - savingsTotal;
+
+      document.getElementById('analytics-no-savings').textContent = formatLKR(expNoSave, 0);
 
       const needsTotal = expenses.filter(e => e.type === 'Needs').reduce((s, e) => s + (Number(e.amount) || 0), 0);
       const wantsTotal = expenses.filter(e => e.type === 'Wants').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const wnTotal = needsTotal + wantsTotal;
+      const needsPct = wnTotal > 0 ? Math.round((needsTotal / wnTotal) * 1000) / 10 : 0;
+      const wantsPct = wnTotal > 0 ? Math.round((wantsTotal / wnTotal) * 1000) / 10 : 0;
 
-      const needsPct = total > 0 ? (needsTotal / total) * 100 : 0;
-      const wantsPct = total > 0 ? (wantsTotal / total) * 100 : 0;
-
-      document.getElementById('analytics-no-savings').textContent = formatLKR(total - savings, 0);
       document.getElementById('needs-amount').textContent = formatLKR(needsTotal, 0);
+      document.getElementById('needs-pct').textContent = `${needsPct}%`;
       document.getElementById('wants-amount').textContent = formatLKR(wantsTotal, 0);
-      document.getElementById('needs-pct').textContent = `${needsPct.toFixed(1)}%`;
-      document.getElementById('wants-pct').textContent = `${wantsPct.toFixed(1)}%`;
+      document.getElementById('wants-pct').textContent = `${wantsPct}%`;
       document.getElementById('needs-bar').style.width = `${needsPct}%`;
       document.getElementById('wants-bar').style.width = `${wantsPct}%`;
 
-      // Group by category
-      const map = {};
-      EXPENSE_CATEGORIES.forEach(c => { map[c] = 0; });
-      expenses.forEach(e => {
-        map[e.category] = (map[e.category] || 0) + (Number(e.amount) || 0);
-      });
-
-      const entries = Object.entries(map)
-        .filter(([, amt]) => amt > 0)
-        .sort((a, b) => b[1] - a[1]);
-
-      const grid = document.getElementById('category-breakdown-grid');
-      if (entries.length === 0) {
-        grid.innerHTML = `<div class="col-span-2 text-xs text-slate-400 py-4 text-center">No categorized spending in this period yet.</div>`;
-        return;
-      }
-
-      grid.innerHTML = entries.map(([cat, amt]) => {
-        const pct = total > 0 ? ((amt / total) * 100).toFixed(1) : '0.0';
+      const catGrid = document.getElementById('category-breakdown-grid');
+      catGrid.innerHTML = EXPENSE_CATEGORIES.map(cat => {
+        const catSum = expenses.filter(e => e.category === cat).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const pct = totalExp > 0 ? Math.round((catSum / totalExp) * 100) : 0;
         return `
-          <div class="p-2.5 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 flex items-center justify-between gap-2">
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate">${escapeHtml(cat)}</div>
-              <div class="text-[11px] text-slate-400">${pct}% of spend</div>
+              <div class="text-[11px] text-slate-400">${pct}% of spending</div>
             </div>
-            <div class="text-xs font-bold text-slate-900 dark:text-white tabular-nums whitespace-nowrap">${formatLKR(amt, 0)}</div>
+            <div class="text-xs font-bold text-slate-900 dark:text-white tabular-nums shrink-0">${formatLKR(catSum, 0)}</div>
           </div>
         `;
       }).join('');
@@ -1522,158 +1226,140 @@
 
     function renderTuition() {
       const container = document.getElementById('tuition-grades-list');
-      let totalStudents = 0;
-      container.innerHTML = state.tuition.grades.map((g, idx) => {
-        const count = Number(g.students) || 0;
-        totalStudents += count;
-        return `
-          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
-            <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">${escapeHtml(g.grade)}</span>
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="adjustGradeStudents(${idx}, -1)" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 font-bold text-slate-700 dark:text-slate-200 flex items-center justify-center cursor-pointer">-</button>
-              <input type="number" min="0" value="${count}" onchange="setGradeStudents(${idx}, this.value)" class="w-12 text-center bg-transparent text-sm font-bold text-slate-900 dark:text-white tabular-nums focus:outline-none" />
-              <button type="button" onclick="adjustGradeStudents(${idx}, 1)" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 font-bold text-slate-700 dark:text-slate-200 flex items-center justify-center cursor-pointer">+</button>
-            </div>
-          </div>
-        `;
-      }).join('');
+      const totalStudents = state.tuition.grades.reduce((s, g) => s + (Number(g.students) || 0), 0);
+      const projected = totalStudents * (Number(state.tuition.feePerStudent) || 0);
 
-      const fee = Number(state.tuition.feePerStudent) || 0;
-      document.getElementById('tuition-fee-input').value = fee;
       document.getElementById('tuition-total-students').textContent = totalStudents;
-      document.getElementById('tuition-projected-total').textContent = formatLKR(totalStudents * fee, 0);
+      document.getElementById('tuition-fee-input').value = state.tuition.feePerStudent;
+      document.getElementById('tuition-projected-total').textContent = formatLKR(projected, 0);
+
+      container.innerHTML = state.tuition.grades.map((g, idx) => `
+        <div class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+          <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">${escapeHtml(g.grade)}</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="adjustGradeStudents(${idx}, -1)" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 font-bold text-slate-600 dark:text-slate-200 hover:bg-slate-100 cursor-pointer">−</button>
+            <span class="w-6 text-center text-xs font-bold tabular-nums text-slate-900 dark:text-white">${g.students}</span>
+            <button type="button" onclick="adjustGradeStudents(${idx}, 1)" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 font-bold text-slate-600 dark:text-slate-200 hover:bg-slate-100 cursor-pointer">+</button>
+          </div>
+        </div>
+      `).join('');
     }
 
     function renderPipeline() {
       const inList = document.getElementById('pipeline-in-list');
       const outList = document.getElementById('pipeline-out-list');
 
-      const inTotal = state.pipeline.incomeToCome.reduce((s, x) => s + (Number(x.amount) || 0), 0);
-      const outTotal = state.pipeline.expensesToPay.reduce((s, x) => s + (Number(x.amount) || 0), 0);
-      const net = inTotal - outTotal;
+      const totalIn = state.pipeline.incomeToCome.reduce((s, i) => s + (Number(i.amount) || 0), 0);
+      const totalOut = state.pipeline.expensesToPay.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const net = totalIn - totalOut;
+
+      document.getElementById('pipeline-in-total').textContent = formatNum(totalIn, 0);
+      document.getElementById('pipeline-out-total').textContent = formatNum(totalOut, 0);
+      const netEl = document.getElementById('pipeline-net-total');
+      netEl.textContent = `${net >= 0 ? '+' : ''}${formatLKR(net, 0)}`;
 
       inList.innerHTML = state.pipeline.incomeToCome.map((item, idx) => `
         <div class="flex items-center justify-between gap-2 text-xs">
-          <input type="text" value="${escapeHtml(item.name)}" onchange="updatePipelineItem('income', ${idx}, 'name', this.value)" class="w-full bg-transparent text-slate-700 dark:text-slate-200 font-medium focus:outline-none focus:underline" />
-          <input type="number" value="${Number(item.amount) || 0}" onchange="updatePipelineItem('income', ${idx}, 'amount', this.value)" class="w-24 text-right bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 font-bold text-emerald-600 dark:text-emerald-400 tabular-nums" />
+          <input type="text" value="${escapeHtml(item.name)}" onchange="updatePipelineItem('income', ${idx}, 'name', this.value)" class="bg-transparent border-b border-transparent focus:border-indigo-500 text-slate-700 dark:text-slate-200 font-medium w-full focus:outline-none py-0.5" />
+          <input type="number" value="${item.amount}" onchange="updatePipelineItem('income', ${idx}, 'amount', this.value)" class="w-24 text-right bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 font-bold tabular-nums text-slate-900 dark:text-white" />
+          <button type="button" onclick="removePipelineItem('income', ${idx})" class="text-slate-400 hover:text-rose-500 px-1 cursor-pointer" title="Remove">✕</button>
         </div>
       `).join('');
 
       outList.innerHTML = state.pipeline.expensesToPay.map((item, idx) => `
         <div class="flex items-center justify-between gap-2 text-xs">
-          <input type="text" value="${escapeHtml(item.name)}" onchange="updatePipelineItem('expense', ${idx}, 'name', this.value)" class="w-full bg-transparent text-slate-700 dark:text-slate-200 font-medium focus:outline-none focus:underline" />
-          <input type="number" value="${Number(item.amount) || 0}" onchange="updatePipelineItem('expense', ${idx}, 'amount', this.value)" class="w-24 text-right bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 font-bold text-rose-600 dark:text-rose-400 tabular-nums" />
+          <input type="text" value="${escapeHtml(item.name)}" onchange="updatePipelineItem('expense', ${idx}, 'name', this.value)" class="bg-transparent border-b border-transparent focus:border-indigo-500 text-slate-700 dark:text-slate-200 font-medium w-full focus:outline-none py-0.5" />
+          <input type="number" value="${item.amount}" onchange="updatePipelineItem('expense', ${idx}, 'amount', this.value)" class="w-24 text-right bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 font-bold tabular-nums text-slate-900 dark:text-white" />
+          <button type="button" onclick="removePipelineItem('expense', ${idx})" class="text-slate-400 hover:text-rose-500 px-1 cursor-pointer" title="Remove">✕</button>
         </div>
       `).join('');
-
-      document.getElementById('pipeline-in-total').textContent = formatNum(inTotal, 0);
-      document.getElementById('pipeline-out-total').textContent = formatNum(outTotal, 0);
-      const netEl = document.getElementById('pipeline-net-total');
-      netEl.textContent = `${net >= 0 ? '+' : ''}${formatLKR(net, 0)}`;
     }
 
     function renderQuickNotes() {
       const container = document.getElementById('quick-notes-list');
-      container.innerHTML = state.quickNotes.map((n, idx) => `
-        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-xs">
-          <input type="text" value="${escapeHtml(n.label)}" onchange="updateQuickNote(${idx}, 'label', this.value)" class="w-full bg-transparent font-semibold text-slate-700 dark:text-slate-200 focus:outline-none" />
-          <input type="number" value="${Number(n.amount) || 0}" onchange="updateQuickNote(${idx}, 'amount', this.value)" class="w-24 text-right bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 font-bold text-slate-900 dark:text-white tabular-nums" />
+      container.innerHTML = state.quickNotes.map((note, idx) => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-xs">
+          <input type="text" value="${escapeHtml(note.label)}" onchange="updateQuickNote(${idx}, 'label', this.value)" class="bg-transparent font-medium text-slate-700 dark:text-slate-200 w-full focus:outline-none" />
+          <input type="number" value="${note.amount}" onchange="updateQuickNote(${idx}, 'amount', this.value)" class="w-24 text-right bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 font-bold tabular-nums text-slate-900 dark:text-white" />
+          <button type="button" onclick="removeQuickNote(${idx})" class="text-slate-400 hover:text-rose-500 cursor-pointer">✕</button>
         </div>
       `).join('');
     }
 
     function renderBalanceSheet(cse) {
-      // Assets
-      const assetsEl = document.getElementById('assets-list');
-      assetsEl.innerHTML = state.assets.map(a => {
-        const isLinked = a.isCseLinked || a.isDadCashLinked;
-        const badgeText = a.isCseLinked ? 'AUTO CSE' : a.isDadCashLinked ? 'DAD CASH' : '';
-        return `
-        <div onclick="${isLinked ? '' : `openBalanceItemModal('asset', '${a.id}')`}" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 ${isLinked ? '' : 'hover:border-indigo-300 dark:hover:border-indigo-700 cursor-pointer'} transition">
+      const totalAssets = state.assets.reduce((s, a) => s + (Number(a.amount) || 0), 0);
+      const totalLiabilities = state.liabilities.reduce((s, l) => s + (Number(l.amount) || 0), 0);
+
+      document.getElementById('bs-total-assets').textContent = formatLKR(totalAssets, 2);
+      document.getElementById('bs-total-liabilities').textContent = formatLKR(totalLiabilities, 2);
+
+      // Assets List
+      document.getElementById('assets-list').innerHTML = state.assets.map(a => `
+        <div onclick="${a.isCseLinked ? '' : `openBalanceItemModal('asset', '${a.id}')`}" class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 ${a.isCseLinked ? '' : 'hover:border-indigo-300 dark:hover:border-indigo-700 cursor-pointer'} transition">
           <div>
-            <div class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
-              <span>${escapeHtml(a.name)}</span>
-              ${isLinked ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 font-bold">${badgeText}</span>` : ''}
-            </div>
+            <div class="text-xs font-bold text-slate-800 dark:text-slate-200">${escapeHtml(a.name)}</div>
+            ${a.isCseLinked ? '<div class="text-[10px] text-indigo-500 font-medium">Auto-linked to CSE Portfolio</div>' : ''}
           </div>
           <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white tabular-nums">${formatLKR(a.amount, 2)}</div>
         </div>
-      `}).join('');
+      `).join('');
 
-      // Liabilities
-      const liaEl = document.getElementById('liabilities-list');
-      liaEl.innerHTML = state.liabilities.map(l => `
-        <div onclick="openBalanceItemModal('liability', '${l.id}')" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 hover:border-orange-300 dark:hover:border-orange-700 cursor-pointer transition">
+      // Liabilities List
+      document.getElementById('liabilities-list').innerHTML = state.liabilities.map(l => `
+        <div onclick="openBalanceItemModal('liability', '${l.id}')" class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 hover:border-orange-300 dark:hover:border-orange-700 cursor-pointer transition">
           <div>
-            <div class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
-              <span>${escapeHtml(l.name)}</span>
-              ${l.isDadDueLinked ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 font-bold">DAD DUE</span>' : ''}
-            </div>
-            ${l.schedule ? `<div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(l.schedule)}</div>` : ''}
+            <div class="text-xs font-bold text-slate-800 dark:text-slate-200">${escapeHtml(l.name)}</div>
+            ${l.schedule ? `<div class="text-[10px] text-slate-400">${escapeHtml(l.schedule)}</div>` : ''}
           </div>
           <div class="text-xs sm:text-sm font-bold text-orange-600 dark:text-orange-400 tabular-nums">${formatLKR(l.amount, 2)}</div>
         </div>
       `).join('');
 
-      // Dad Fund Breakdown
-      const dfEl = document.getElementById('dad-fund-list');
-      dfEl.innerHTML = state.dadFundBreakdown.map((d, idx) => `
-        <div class="flex items-center justify-between gap-2 text-xs">
-          <span class="text-slate-600 dark:text-slate-300 font-medium">${escapeHtml(d.label)}</span>
-          <input type="number" value="${Number(d.amount) || 0}" onchange="updateDadFund(${idx}, this.value)" class="w-28 text-right bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1 font-bold text-slate-900 dark:text-white tabular-nums" />
+      // Dad Fund Box
+      const dadList = document.getElementById('dad-fund-list');
+      const dadHeld = state.dadFundBreakdown
+        .filter(d => d.label !== 'Dad Due')
+        .reduce((s, d) => s + (Number(d.amount) || 0), 0);
+      document.getElementById('dad-fund-held').textContent = formatLKR(dadHeld, 0);
+
+      dadList.innerHTML = state.dadFundBreakdown.map((d, idx) => `
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-xs">
+          <span class="font-medium text-slate-600 dark:text-slate-300">${escapeHtml(d.label)}</span>
+          <input type="number" value="${d.amount}" onchange="updateDadFund(${idx}, this.value)" class="w-28 text-right bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 font-bold tabular-nums text-slate-900 dark:text-white" />
         </div>
       `).join('');
 
-      const bankMM = Number(state.dadFundBreakdown.find(x => x.label === 'Dad Bank MM')?.amount) || 0;
-      const bankCom = Number(state.dadFundBreakdown.find(x => x.label === 'Dad Bank Com')?.amount) || 0;
-      const dadCash = Number(state.dadFundBreakdown.find(x => x.label === 'Dad Cash')?.amount) || 0;
-      document.getElementById('dad-fund-held').textContent = formatLKR(bankMM + bankCom + dadCash, 0);
-
-      const totalAssets = state.assets.reduce((s, a) => s + (Number(a.amount) || 0), 0);
-      const totalLiabilities = state.liabilities.reduce((s, l) => s + (Number(l.amount) || 0), 0);
-      const netWorth = totalAssets - totalLiabilities;
-
-      document.getElementById('bs-total-assets').textContent = formatLKR(totalAssets, 2);
-      document.getElementById('bs-total-liabilities').textContent = formatLKR(totalLiabilities, 2);
-      document.getElementById('bs-networth-lkr').textContent = formatLKR(netWorth, 2);
-      document.getElementById('bs-networth-usd').textContent = `USD ${formatUSD(netWorth)}`;
-      document.getElementById('bs-usd-rate').textContent = Number(state.usdRate).toFixed(2);
-
-      // CSE Portfolio Totals & Rows
-      document.getElementById('cse-total-cost').textContent = formatLKR(cse.totalCost, 2);
+      // CSE Cards
       document.getElementById('cse-total-value').textContent = formatLKR(cse.totalValue, 2);
-
+      document.getElementById('cse-total-cost').textContent = formatLKR(cse.totalCost, 2);
       const gainEl = document.getElementById('cse-total-gain');
-      gainEl.textContent = formatLKR(cse.totalGain, 2);
-      gainEl.className = `text-sm font-bold tabular-nums ${cse.totalGain >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
-
+      gainEl.textContent = `${cse.totalGain >= 0 ? '+' : ''}${formatLKR(cse.totalGain, 2)}`;
+      gainEl.className = `font-bold tabular-nums mt-0.5 ${cse.totalGain >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
       document.getElementById('cse-total-div').textContent = formatLKR(cse.totalDiv, 2);
       document.getElementById('cse-yield-pct').textContent = `${cse.portfolioYield.toFixed(2)}%`;
 
-      const cseBody = document.getElementById('cse-table-body');
-      cseBody.innerHTML = cse.stocks.map(s => {
-        const gainColor = s.gainLoss >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400';
-        return `
-          <tr onclick="openStockModal('${s.id}')" class="hover:bg-slate-50 dark:hover:bg-slate-800/60 transition cursor-pointer">
-            <td class="py-3 px-4">
-              <div class="font-bold text-slate-900 dark:text-white">${escapeHtml(s.ticker)}</div>
-              <div class="text-[11px] text-slate-400 truncate max-w-[140px]">${escapeHtml(s.name)}</div>
-            </td>
-            <td class="py-3 px-3 text-right font-semibold tabular-nums">${s.qty}</td>
-            <td class="py-3 px-3 text-right text-slate-500 dark:text-slate-400 tabular-nums">${formatNum(s.buyPrice, 2)}</td>
-            <td class="py-3 px-3 text-right font-semibold text-slate-900 dark:text-white tabular-nums">${formatNum(s.currPrice, 2)}</td>
-            <td class="py-3 px-3 text-right font-bold text-indigo-600 dark:text-indigo-400 tabular-nums">${formatNum(s.marketValue, 2)}</td>
-            <td class="py-3 px-3 text-right font-semibold ${gainColor} tabular-nums">${s.gainLoss >= 0 ? '+' : ''}${formatNum(s.gainLoss, 2)}</td>
-            <td class="py-3 px-3 text-right text-slate-500 tabular-nums">${s.allocationPct.toFixed(1)}%</td>
-            <td class="py-3 px-3 text-right text-emerald-600 dark:text-emerald-400 font-medium tabular-nums">${formatNum(s.annualDiv, 2)}</td>
-            <td class="py-3 px-3 text-right text-slate-600 dark:text-slate-300 tabular-nums">${s.yieldPct.toFixed(2)}%</td>
-            <td class="py-3 px-3 text-right text-slate-400 hidden lg:table-cell tabular-nums">${s.avgInvest > 0 ? formatNum(s.avgInvest, 0) : '—'}</td>
-            <td class="py-3 px-4 text-right no-print">
-              <span class="text-xs text-indigo-600 dark:text-indigo-400 font-semibold">Edit</span>
-            </td>
-          </tr>
-        `;
-      }).join('');
+      const cseList = document.getElementById('cse-cards-list');
+      if (cseList) {
+        cseList.innerHTML = cse.stocks.map(s => {
+          const gainColor = s.gainLoss >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400';
+          return `
+            <div onclick="openStockModal('${s.id}')" class="px-4 py-3.5 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition cursor-pointer flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(s.ticker)}</span>
+                  <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-semibold text-slate-600 dark:text-slate-300 tabular-nums">${s.qty} sh</span>
+                  <span class="text-[10px] text-slate-400 tabular-nums">${s.allocationPct.toFixed(1)}%</span>
+                </div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">${escapeHtml(s.name)} • Curr: ${formatNum(s.currPrice, 2)} (Buy: ${formatNum(s.buyPrice, 2)})</div>
+              </div>
+              <div class="text-right shrink-0 tabular-nums">
+                <div class="text-sm font-bold text-indigo-600 dark:text-indigo-400">${formatLKR(s.marketValue, 2)}</div>
+                <div class="text-[11px] font-semibold ${gainColor}">${s.gainLoss >= 0 ? '+' : ''}${formatNum(s.gainLoss, 2)}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
     }
 
     // =========================================================================
@@ -1685,45 +1371,38 @@
     });
 
     function switchTab(tab) {
-      const mTab = document.getElementById('tab-monthly');
-      const bTab = document.getElementById('tab-balance');
-      const mBtn = document.getElementById('tab-btn-monthly');
-      const bBtn = document.getElementById('tab-btn-balance');
-      const mobM = document.getElementById('mob-nav-monthly');
-      const mobB = document.getElementById('mob-nav-balance');
+      const views = ['activity', 'trackers', 'wealth'];
+      views.forEach(v => {
+        const panel = document.getElementById(`tab-${v}`);
+        const topBtn = document.getElementById(`tab-btn-${v}`);
+        const mobBtn = document.getElementById(`mob-nav-${v}`);
+        const active = v === tab;
 
-      if (tab === 'monthly') {
-        mTab.classList.remove('hidden');
-        bTab.classList.add('hidden');
-        mBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm cursor-pointer';
-        bBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer';
-        mobM.className = 'flex flex-col items-center justify-center gap-1 text-indigo-600 dark:text-indigo-400 font-semibold text-[11px]';
-        mobB.className = 'flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 font-medium text-[11px]';
-      } else {
-        mTab.classList.add('hidden');
-        bTab.classList.remove('hidden');
-        bBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm cursor-pointer';
-        mBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer';
-        mobB.className = 'flex flex-col items-center justify-center gap-1 text-indigo-600 dark:text-indigo-400 font-semibold text-[11px]';
-        mobM.className = 'flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 font-medium text-[11px]';
-      }
+        if (panel) panel.classList.toggle('hidden', !active);
+        if (topBtn) {
+          topBtn.className = active
+            ? 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm cursor-pointer'
+            : 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer';
+        }
+        if (mobBtn) {
+          mobBtn.className = active
+            ? 'flex flex-col items-center justify-center gap-1 text-indigo-600 dark:text-indigo-400 font-semibold text-[11px]'
+            : 'flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 font-medium text-[11px]';
+        }
+      });
     }
 
     function toggleDarkMode() {
       const html = document.documentElement;
       const isDark = html.classList.toggle('dark');
+      html.classList.toggle('light', !isDark);
       document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
     }
 
-    // Tuition Handlers
     function adjustGradeStudents(idx, delta) {
-      const curr = Number(state.tuition.grades[idx].students) || 0;
-      state.tuition.grades[idx].students = Math.max(0, curr + delta);
-      renderAll();
-    }
-
-    function setGradeStudents(idx, val) {
-      state.tuition.grades[idx].students = Math.max(0, Number(val) || 0);
+      const g = state.tuition.grades[idx];
+      if (!g) return;
+      g.students = Math.max(0, (Number(g.students) || 0) + delta);
       renderAll();
     }
 
@@ -1732,9 +1411,9 @@
       renderAll();
     }
 
-    // Pipeline Handlers
     function updatePipelineItem(kind, idx, field, val) {
       const list = kind === 'income' ? state.pipeline.incomeToCome : state.pipeline.expensesToPay;
+      if (!list[idx]) return;
       list[idx][field] = field === 'amount' ? (Number(val) || 0) : val;
       renderAll();
     }
@@ -1745,33 +1424,51 @@
       renderAll();
     }
 
-    // Quick Notes Handlers
+    function removePipelineItem(kind, idx) {
+      const list = kind === 'income' ? state.pipeline.incomeToCome : state.pipeline.expensesToPay;
+      list.splice(idx, 1);
+      renderAll();
+    }
+
     function updateQuickNote(idx, field, val) {
+      if (!state.quickNotes[idx]) return;
       state.quickNotes[idx][field] = field === 'amount' ? (Number(val) || 0) : val;
       renderAll();
     }
 
     function addQuickNote() {
-      state.quickNotes.push({ id: `qn-${Date.now()}`, label: 'New Note', amount: 0 });
+      state.quickNotes.push({ id: `qn-${Date.now()}`, label: 'Account / Note', amount: 0 });
       renderAll();
     }
 
-    // Dad Fund Handler
+    function removeQuickNote(idx) {
+      state.quickNotes.splice(idx, 1);
+      renderAll();
+    }
+
     function updateDadFund(idx, val) {
-      state.dadFundBreakdown[idx].amount = Number(val) || 0;
+      const entry = state.dadFundBreakdown[idx];
+      if (!entry) return;
+      const numVal = Number(val) || 0;
+      entry.amount = numVal;
+
+      if (entry.label === 'Dad Cash') {
+        const dadCashAsset = state.assets.find(a => a.isDadCashLinked || a.id === 'ast-2');
+        if (dadCashAsset) dadCashAsset.amount = numVal;
+      } else if (entry.label === 'Dad Due') {
+        const dadDueLiab = state.liabilities.find(l => l.isDadDueLinked || l.id === 'lia-4');
+        if (dadDueLiab) dadDueLiab.amount = numVal;
+      }
       renderAll();
     }
 
     // =========================================================================
-    // 6. MODAL CONTROLLERS (INCOME, EXPENSE, STOCK, BALANCE SHEET, SETTINGS)
+    // 6. MODAL CONTROLLERS (CRUD FOR INCOME, EXPENSE, STOCKS, BALANCE SHEET)
     // =========================================================================
     function openModal(id) {
       closeAllModals();
       document.getElementById('modal-backdrop').classList.remove('hidden');
       document.getElementById(id).classList.remove('hidden');
-      if (id === 'settings-modal') {
-        document.getElementById('settings-usd-input').value = state.usdRate;
-      }
     }
 
     function closeAllModals() {
@@ -1781,25 +1478,25 @@
         if (el) el.classList.add('hidden');
       });
       confirmResetArmed = false;
-      const rBtn = document.getElementById('reset-btn');
-      if (rBtn) rBtn.textContent = 'Reset to Nov 2026 Workbook Defaults';
+      const resetBtn = document.getElementById('reset-btn');
+      if (resetBtn) resetBtn.textContent = 'Reset to Nov 2026 Workbook Defaults';
     }
 
-    function getDefaultDateForForm() {
+    function getDefaultEntryDate() {
       if (state.selectedMonth && state.selectedMonth !== 'ALL') {
         const today = new Date().toISOString().slice(0, 10);
-        if (today.startsWith(state.selectedMonth)) return today;
-        return `${state.selectedMonth}-01`;
+        return today.startsWith(state.selectedMonth) ? today : `${state.selectedMonth}-01`;
       }
       return new Date().toISOString().slice(0, 10);
     }
 
-    // Income Modal
+    // --- Income Modal ---
     function openIncomeModal(id = null) {
       openModal('income-modal');
       const delBtn = document.getElementById('income-delete-btn');
       if (id) {
-        const item = state.income.find(x => x.id === id);
+        const item = state.income.find(i => i.id === id);
+        if (!item) return;
         document.getElementById('income-modal-title').textContent = 'Edit Income Entry';
         document.getElementById('income-edit-id').value = item.id;
         document.getElementById('income-date').value = item.date;
@@ -1809,7 +1506,7 @@
       } else {
         document.getElementById('income-modal-title').textContent = 'Add Income Entry';
         document.getElementById('income-edit-id').value = '';
-        document.getElementById('income-date').value = getDefaultDateForForm();
+        document.getElementById('income-date').value = getDefaultEntryDate();
         document.getElementById('income-source').value = '';
         document.getElementById('income-amount').value = '';
         delBtn.classList.add('hidden');
@@ -1824,12 +1521,12 @@
       const amount = Number(document.getElementById('income-amount').value) || 0;
 
       if (id) {
-        const idx = state.income.findIndex(x => x.id === id);
-        if (idx > -1) state.income[idx] = { id, date, source, amount };
+        const idx = state.income.findIndex(i => i.id === id);
+        if (idx !== -1) state.income[idx] = { id, date, source, amount };
         showToast('Income updated');
       } else {
         state.income.push({ id: `inc-${Date.now()}`, date, source, amount });
-        if (state.selectedMonth !== 'ALL' && date.length >= 7) {
+        if (state.selectedMonth !== 'ALL' && !date.startsWith(state.selectedMonth)) {
           state.selectedMonth = date.slice(0, 7);
         }
         showToast('Income added');
@@ -1840,45 +1537,39 @@
 
     function deleteCurrentIncome() {
       const id = document.getElementById('income-edit-id').value;
-      state.income = state.income.filter(x => x.id !== id);
+      state.income = state.income.filter(i => i.id !== id);
       closeAllModals();
       renderAll();
-      showToast('Income deleted', 'info');
+      showToast('Income removed', 'info');
     }
 
-    // Expense Modal
+    // --- Expense Modal ---
     function openExpenseModal(id = null) {
       openModal('expense-modal');
-      const catSel = document.getElementById('expense-category');
-      if (catSel.options.length === 0) {
-        EXPENSE_CATEGORIES.forEach(c => {
-          const opt = document.createElement('option');
-          opt.value = c;
-          opt.textContent = c;
-          catSel.appendChild(opt);
-        });
-      }
-
+      const catSelect = document.getElementById('expense-category');
+      catSelect.innerHTML = EXPENSE_CATEGORIES.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
       const delBtn = document.getElementById('expense-delete-btn');
+
       if (id) {
-        const item = state.expenses.find(x => x.id === id);
+        const item = state.expenses.find(e => e.id === id);
+        if (!item) return;
         document.getElementById('expense-modal-title').textContent = 'Edit Expense Entry';
         document.getElementById('expense-edit-id').value = item.id;
         document.getElementById('expense-date').value = item.date;
-        document.getElementById('expense-desc').value = item.description;
-        document.getElementById('expense-category').value = item.category;
-        document.getElementById('expense-type').value = item.type;
         document.getElementById('expense-amount').value = item.amount;
+        document.getElementById('expense-desc').value = item.description;
+        catSelect.value = item.category;
+        document.getElementById('expense-type').value = item.type || 'Needs';
         document.getElementById('expense-notes').value = item.notes || '';
         delBtn.classList.remove('hidden');
       } else {
         document.getElementById('expense-modal-title').textContent = 'Add Expense Entry';
         document.getElementById('expense-edit-id').value = '';
-        document.getElementById('expense-date').value = getDefaultDateForForm();
-        document.getElementById('expense-desc').value = '';
-        document.getElementById('expense-category').value = EXPENSE_CATEGORIES[0];
-        document.getElementById('expense-type').value = 'Needs';
+        document.getElementById('expense-date').value = getDefaultEntryDate();
         document.getElementById('expense-amount').value = '';
+        document.getElementById('expense-desc').value = '';
+        catSelect.value = 'Food & Drinks';
+        document.getElementById('expense-type').value = 'Needs';
         document.getElementById('expense-notes').value = '';
         delBtn.classList.add('hidden');
       }
@@ -1887,23 +1578,26 @@
     function saveExpense(e) {
       e.preventDefault();
       const id = document.getElementById('expense-edit-id').value;
-      const date = document.getElementById('expense-date').value;
-      const description = document.getElementById('expense-desc').value.trim();
-      const category = document.getElementById('expense-category').value;
-      const type = document.getElementById('expense-type').value;
-      const amount = Number(document.getElementById('expense-amount').value) || 0;
-      const notes = document.getElementById('expense-notes').value.trim();
+      const entry = {
+        id: id || `exp-${Date.now()}`,
+        date: document.getElementById('expense-date').value,
+        amount: Number(document.getElementById('expense-amount').value) || 0,
+        description: document.getElementById('expense-desc').value.trim(),
+        category: document.getElementById('expense-category').value,
+        type: document.getElementById('expense-type').value,
+        notes: document.getElementById('expense-notes').value.trim()
+      };
 
       if (id) {
         const idx = state.expenses.findIndex(x => x.id === id);
-        if (idx > -1) state.expenses[idx] = { id, date, description, category, type, amount, notes };
+        if (idx !== -1) state.expenses[idx] = entry;
         showToast('Expense updated');
       } else {
-        state.expenses.push({ id: `exp-${Date.now()}`, date, description, category, type, amount, notes });
-        if (state.selectedMonth !== 'ALL' && date.length >= 7) {
-          state.selectedMonth = date.slice(0, 7);
+        state.expenses.push(entry);
+        if (state.selectedMonth !== 'ALL' && !entry.date.startsWith(state.selectedMonth)) {
+          state.selectedMonth = entry.date.slice(0, 7);
         }
-        showToast('Expense added');
+        showToast('Expense logged');
       }
       closeAllModals();
       renderAll();
@@ -1917,12 +1611,13 @@
       showToast('Expense deleted', 'info');
     }
 
-    // Stock Modal
+    // --- Stock Modal ---
     function openStockModal(id = null) {
       openModal('stock-modal');
       const delBtn = document.getElementById('stock-delete-btn');
       if (id) {
         const s = state.stocks.find(x => x.id === id);
+        if (!s) return;
         document.getElementById('stock-modal-title').textContent = `Edit ${s.ticker}`;
         document.getElementById('stock-edit-id').value = s.id;
         document.getElementById('stock-ticker').value = s.ticker;
@@ -1950,21 +1645,24 @@
     function saveStock(e) {
       e.preventDefault();
       const id = document.getElementById('stock-edit-id').value;
-      const ticker = document.getElementById('stock-ticker').value.trim().toUpperCase();
-      const name = document.getElementById('stock-name').value.trim();
-      const qty = Number(document.getElementById('stock-qty').value) || 0;
-      const buyPrice = Number(document.getElementById('stock-buy').value) || 0;
-      const currPrice = Number(document.getElementById('stock-curr').value) || 0;
-      const divPerShare = Number(document.getElementById('stock-div').value) || 0;
-      const avgInvest = Number(document.getElementById('stock-avg-invest').value) || 0;
+      const item = {
+        id: id || `stk-${Date.now()}`,
+        ticker: document.getElementById('stock-ticker').value.trim().toUpperCase(),
+        name: document.getElementById('stock-name').value.trim(),
+        qty: Number(document.getElementById('stock-qty').value) || 0,
+        buyPrice: Number(document.getElementById('stock-buy').value) || 0,
+        currPrice: Number(document.getElementById('stock-curr').value) || 0,
+        divPerShare: Number(document.getElementById('stock-div').value) || 0,
+        avgInvest: Number(document.getElementById('stock-avg-invest').value) || 0
+      };
 
       if (id) {
         const idx = state.stocks.findIndex(x => x.id === id);
-        if (idx > -1) state.stocks[idx] = { id, ticker, name, qty, buyPrice, currPrice, divPerShare, avgInvest };
-        showToast(`${ticker} updated`);
+        if (idx !== -1) state.stocks[idx] = item;
+        showToast(`${item.ticker} updated`);
       } else {
-        state.stocks.push({ id: `stk-${Date.now()}`, ticker, name, qty, buyPrice, currPrice, divPerShare, avgInvest });
-        showToast(`${ticker} added to portfolio`);
+        state.stocks.push(item);
+        showToast(`${item.ticker} added to portfolio`);
       }
       closeAllModals();
       renderAll();
@@ -1975,28 +1673,30 @@
       state.stocks = state.stocks.filter(x => x.id !== id);
       closeAllModals();
       renderAll();
-      showToast('Stock removed', 'info');
+      showToast('Stock holding removed', 'info');
     }
 
-    // Balance Sheet Asset / Liability Modal
+    // --- Balance Sheet Asset / Liability Modal ---
     function openBalanceItemModal(kind, id = null) {
       openModal('bs-item-modal');
       document.getElementById('bs-item-kind').value = kind;
-      const schedWrap = document.getElementById('bs-item-schedule-wrap');
+      const scheduleWrap = document.getElementById('bs-item-schedule-wrap');
       const delBtn = document.getElementById('bs-item-delete-btn');
-      schedWrap.style.display = kind === 'liability' ? 'block' : 'none';
+
+      scheduleWrap.classList.toggle('hidden', kind !== 'liability');
 
       if (id) {
         const list = kind === 'asset' ? state.assets : state.liabilities;
         const item = list.find(x => x.id === id);
-        document.getElementById('bs-modal-title').textContent = `Edit ${kind === 'asset' ? 'Asset' : 'Liability'}`;
+        if (!item) return;
+        document.getElementById('bs-modal-title').textContent = kind === 'asset' ? 'Edit Asset' : 'Edit Liability';
         document.getElementById('bs-item-id').value = item.id;
         document.getElementById('bs-item-name').value = item.name;
         document.getElementById('bs-item-amount').value = item.amount;
         document.getElementById('bs-item-schedule').value = item.schedule || '';
         delBtn.classList.remove('hidden');
       } else {
-        document.getElementById('bs-modal-title').textContent = `Add New ${kind === 'asset' ? 'Asset' : 'Liability'}`;
+        document.getElementById('bs-modal-title').textContent = kind === 'asset' ? 'Add New Asset' : 'Add New Liability';
         document.getElementById('bs-item-id').value = '';
         document.getElementById('bs-item-name').value = '';
         document.getElementById('bs-item-amount').value = '';
@@ -2016,14 +1716,26 @@
       if (kind === 'asset') {
         if (id) {
           const idx = state.assets.findIndex(x => x.id === id);
-          if (idx > -1) state.assets[idx] = { ...state.assets[idx], name, amount };
+          if (idx !== -1) {
+            state.assets[idx] = { ...state.assets[idx], name, amount };
+            if (state.assets[idx].isDadCashLinked || id === 'ast-2') {
+              const dadCashEntry = state.dadFundBreakdown.find(d => d.label === 'Dad Cash');
+              if (dadCashEntry) dadCashEntry.amount = amount;
+            }
+          }
         } else {
           state.assets.push({ id: `ast-${Date.now()}`, name, amount, isCseLinked: false });
         }
       } else {
         if (id) {
           const idx = state.liabilities.findIndex(x => x.id === id);
-          if (idx > -1) state.liabilities[idx] = { id, name, amount, schedule };
+          if (idx !== -1) {
+            state.liabilities[idx] = { ...state.liabilities[idx], name, amount, schedule };
+            if (state.liabilities[idx].isDadDueLinked || id === 'lia-4') {
+              const dadDueEntry = state.dadFundBreakdown.find(d => d.label === 'Dad Due');
+              if (dadDueEntry) dadDueEntry.amount = amount;
+            }
+          }
         } else {
           state.liabilities.push({ id: `lia-${Date.now()}`, name, amount, schedule });
         }
@@ -2056,208 +1768,167 @@
       }
     }
 
+    const origOpenModal = openModal;
+    openModal = function(id) {
+      origOpenModal(id);
+      if (id === 'settings-modal') {
+        document.getElementById('settings-usd-input').value = state.usdRate;
+      }
+    };
+
     // =========================================================================
-    // 7. EXCEL (.XLSX) IMPORT & EXPORT VIA SHEETJS
+    // 7. EXCEL (.XLSX) & JSON IMPORT / EXPORT
     // =========================================================================
     function exportToExcel() {
       try {
+        if (typeof XLSX === 'undefined') {
+          showToast('Excel library still loading, try again in a second', 'error');
+          return;
+        }
         const wb = XLSX.utils.book_new();
-        const cse = computePortfolioMetrics();
+        const cse = computeCSEMetrics();
 
-        // Sheet 1: Monthly-Money
-        const monthlyRows = [
-          ['WEALTHLEDGER — CONTINUOUS MONTHLY MONEY & TRACKERS'],
-          ['Active Filter', state.selectedMonth, 'USD/LKR Rate', state.usdRate],
+        const mmRows = [
+          ['WealthLedger Continuous Export', '', '', 'Period:', state.selectedMonth, 'USD Rate:', state.usdRate],
           [],
-          ['INCOME LOG'],
-          ['Date', 'Source', 'Amount (LKR)'],
-          ...state.income.map(i => [i.date, i.source, Number(i.amount)]),
-          ['Total Income', '', state.income.reduce((s, x) => s + Number(x.amount), 0)],
-          [],
-          ['EXPENSE LOG'],
-          ['Date', 'Description', 'Category', 'Wants/Needs', 'Amount (LKR)', 'Notes'],
-          ...state.expenses.map(e => [e.date, e.description, e.category, e.type, Number(e.amount), e.notes || '']),
-          ['Total Expenses', '', '', '', state.expenses.reduce((s, x) => s + Number(x.amount), 0), ''],
-          [],
-          ['TUITION FEE CALCULATOR'],
-          ['Grade', 'Students', 'Fee per Student', 'Projected Monthly'],
-          ...state.tuition.grades.map(g => [g.grade, Number(g.students), Number(state.tuition.feePerStudent), Number(g.students) * Number(state.tuition.feePerStudent)]),
-          [],
-          ['UPCOMING CASH FLOW PIPELINE'],
-          ['Type', 'Item', 'Amount (LKR)'],
-          ...state.pipeline.incomeToCome.map(p => ['Income to Come', p.name, Number(p.amount)]),
-          ...state.pipeline.expensesToPay.map(p => ['Expense to Pay', p.name, Number(p.amount)]),
-          [],
-          ['QUICK LOANS & SAVINGS NOTES'],
-          ['Label', 'Amount (LKR)'],
-          ...state.quickNotes.map(n => [n.label, Number(n.amount)])
+          ['INCOME LEDGER', '', '', 'EXPENSE LEDGER', '', '', '', ''],
+          ['Date', 'Description', 'Amount (LKR)', 'Date', 'Description', 'Category', 'Wants/Needs', 'Amount (LKR)', 'Notes']
         ];
-        const wsMonthly = XLSX.utils.aoa_to_sheet(monthlyRows);
-        XLSX.utils.book_append_sheet(wb, wsMonthly, 'Monthly-Money');
 
-        // Sheet 2: Balance-Sheet
-        const totalAssets = state.assets.reduce((s, a) => s + Number(a.amount), 0);
-        const totalLiabilities = state.liabilities.reduce((s, l) => s + Number(l.amount), 0);
-        const netWorth = totalAssets - totalLiabilities;
+        const maxLen = Math.max(state.income.length, state.expenses.length);
+        for (let i = 0; i < maxLen; i++) {
+          const inc = state.income[i];
+          const exp = state.expenses[i];
+          mmRows.push([
+            inc ? inc.date : '',
+            inc ? inc.source : '',
+            inc ? inc.amount : '',
+            exp ? exp.date : '',
+            exp ? exp.description : '',
+            exp ? exp.category : '',
+            exp ? exp.type : '',
+            exp ? exp.amount : '',
+            exp ? (exp.notes || '') : ''
+          ]);
+        }
+
+        const wsMM = XLSX.utils.aoa_to_sheet(mmRows);
+        XLSX.utils.book_append_sheet(wb, wsMM, 'Monthly-Money');
 
         const bsRows = [
-          ['WEALTHLEDGER — BALANCE SHEET & CSE EQUITY PORTFOLIO'],
-          ['USD Rate', state.usdRate, 'Net Worth (LKR)', netWorth, 'Net Worth (USD)', Number((netWorth / state.usdRate).toFixed(2))],
-          [],
-          ['ASSETS'],
-          ['Asset Name', 'Amount (LKR)'],
-          ...state.assets.map(a => [a.name, Number(a.amount)]),
-          ['Total Assets', totalAssets],
-          [],
-          ['LIABILITIES'],
-          ['Liability Name', 'Amount (LKR)', 'Schedule'],
-          ...state.liabilities.map(l => [l.name, Number(l.amount), l.schedule || '']),
-          ['Total Liabilities', totalLiabilities, ''],
-          [],
-          ['DAD FUND BREAKDOWN'],
-          ['Bucket', 'Amount (LKR)'],
-          ...state.dadFundBreakdown.map(d => [d.label, Number(d.amount)]),
-          [],
-          ['CSE STOCK PORTFOLIO'],
-          ['Ticker', 'Company', 'Qty', 'Buy Price', 'Current Price', 'Market Value', 'Gain/Loss', 'Allocation %', 'Div/Share', 'Annual Dividend', 'Yield %', 'Target Avg Invest'],
+          ['Ticker', 'Company Name', 'Quantity', 'Purchase Price', 'Current Price', 'Market Value', 'Gain/Loss', '% Allocation', 'Dividend (ANN)', 'DY %'],
           ...cse.stocks.map(s => [
-            s.ticker,
-            s.name,
-            s.qty,
-            s.buyPrice,
-            s.currPrice,
-            Number(s.marketValue.toFixed(2)),
-            Number(s.gainLoss.toFixed(2)),
-            Number(s.allocationPct.toFixed(2)),
-            s.divPerShare,
-            Number(s.annualDiv.toFixed(2)),
-            Number(s.yieldPct.toFixed(2)),
-            s.avgInvest || 0
-          ])
+            s.ticker, s.name, s.qty, s.buyPrice, s.currPrice,
+            Number(s.marketValue.toFixed(2)), Number(s.gainLoss.toFixed(2)),
+            Number(s.allocationPct.toFixed(2)), Number(s.annualDiv.toFixed(2)), Number(s.dy.toFixed(2))
+          ]),
+          [],
+          ['ASSETS', 'Amount (LKR)', '', 'LIABILITIES', 'Amount (LKR)', 'Schedule']
         ];
+
+        const maxBS = Math.max(state.assets.length, state.liabilities.length);
+        for (let i = 0; i < maxBS; i++) {
+          const a = state.assets[i];
+          const l = state.liabilities[i];
+          bsRows.push([
+            a ? a.name : '',
+            a ? a.amount : '',
+            '',
+            l ? l.name : '',
+            l ? l.amount : '',
+            l ? (l.schedule || '') : ''
+          ]);
+        }
+
         const wsBS = XLSX.utils.aoa_to_sheet(bsRows);
         XLSX.utils.book_append_sheet(wb, wsBS, 'Balance-Sheet');
 
-        const filename = `WealthLedger_${new Date().toISOString().slice(0, 10)}.xlsx`;
-        XLSX.writeFile(wb, filename);
-        showToast(`Exported ${filename}`);
+        XLSX.writeFile(wb, `WealthLedger_${state.selectedMonth}_${new Date().toISOString().slice(0,10)}.xlsx`);
+        showToast('Excel workbook exported!');
       } catch (err) {
-        console.error(err);
-        showToast('Excel export failed', 'error');
+        showToast('Excel export failed: ' + err.message, 'error');
       }
     }
 
     function importFromExcel(event) {
       const file = event.target.files[0];
       if (!file) return;
-
       const reader = new FileReader();
-      reader.onload = function (e) {
+      reader.onload = function(e) {
         try {
           const data = new Uint8Array(e.target.result);
-          const workbook = XLSX.read(data, { type: 'array' });
+          const wb = XLSX.read(data, { type: 'array' });
 
-          // Parse Monthly-Money if present
-          const mSheetName = workbook.SheetNames.find(n => n.toLowerCase().includes('monthly'));
-          if (mSheetName) {
-            const rows = XLSX.utils.sheet_to_json(workbook.Sheets[mSheetName], { header: 1 });
-            let section = '';
-            const parsedInc = [];
-            const parsedExp = [];
+          if (wb.Sheets['Monthly-Money']) {
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets['Monthly-Money'], { header: 1 });
+            const parsedIncome = [];
+            const parsedExpenses = [];
 
-            rows.forEach(r => {
-              if (!r || r.length === 0) return;
-              const first = String(r[0] || '').trim();
-              if (first === 'INCOME LOG') { section = 'INCOME'; return; }
-              if (first === 'EXPENSE LOG') { section = 'EXPENSE'; return; }
-              if (first === 'TUITION FEE CALCULATOR' || first === 'UPCOMING CASH FLOW PIPELINE') { section = ''; return; }
-              if (first === 'Date' || first.startsWith('Total')) return;
-
-              if (section === 'INCOME' && r[1] && !isNaN(Number(r[2]))) {
-                parsedInc.push({
-                  id: `inc-${Date.now()}-${parsedInc.length}`,
-                  date: normalizeExcelDate(r[0]),
-                  source: String(r[1]).trim(),
-                  amount: Number(r[2])
-                });
-              } else if (section === 'EXPENSE' && r[1] && !isNaN(Number(r[4]))) {
-                parsedExp.push({
-                  id: `exp-${Date.now()}-${parsedExp.length}`,
-                  date: normalizeExcelDate(r[0]),
-                  description: String(r[1]).trim(),
-                  category: EXPENSE_CATEGORIES.includes(String(r[2]).trim()) ? String(r[2]).trim() : 'Other',
-                  type: String(r[3]).trim() === 'Wants' ? 'Wants' : 'Needs',
-                  amount: Number(r[4]),
-                  notes: r[5] ? String(r[5]).trim() : ''
+            for (let r = 4; r < rows.length; r++) {
+              const row = rows[r] || [];
+              if (row[0] && row[1] && row[2] !== '') {
+                parsedIncome.push({
+                  id: `inc-imp-${r}-${Date.now()}`,
+                  date: String(row[0]).slice(0, 10),
+                  source: String(row[1]),
+                  amount: Number(row[2]) || 0
                 });
               }
-            });
+              if (row[3] && row[4] && row[7] !== '') {
+                parsedExpenses.push({
+                  id: `exp-imp-${r}-${Date.now()}`,
+                  date: String(row[3]).slice(0, 10),
+                  description: String(row[4]),
+                  category: String(row[5] || 'Other'),
+                  type: String(row[6] || 'Needs'),
+                  amount: Number(row[7]) || 0,
+                  notes: String(row[8] || '')
+                });
+              }
+            }
 
-            if (parsedInc.length > 0) state.income = parsedInc;
-            if (parsedExp.length > 0) state.expenses = parsedExp;
+            if (parsedIncome.length > 0) state.income = parsedIncome;
+            if (parsedExpenses.length > 0) state.expenses = parsedExpenses;
           }
 
-          // Parse Balance-Sheet if present
-          const bSheetName = workbook.SheetNames.find(n => n.toLowerCase().includes('balance'));
-          if (bSheetName) {
-            const rows = XLSX.utils.sheet_to_json(workbook.Sheets[bSheetName], { header: 1 });
-            let section = '';
+          if (wb.Sheets['Balance-Sheet']) {
+            const bsRows = XLSX.utils.sheet_to_json(wb.Sheets['Balance-Sheet'], { header: 1 });
             const parsedStocks = [];
-
-            rows.forEach(r => {
-              if (!r || r.length === 0) return;
-              const first = String(r[0] || '').trim();
-              if (first === 'CSE STOCK PORTFOLIO') { section = 'STOCKS'; return; }
-              if (first === 'Ticker' || first === 'ASSETS' || first === 'LIABILITIES') {
-                if (first !== 'Ticker') section = '';
-                return;
-              }
-              if (section === 'STOCKS' && first && r[1] && !isNaN(Number(r[2]))) {
+            for (let r = 1; r < bsRows.length; r++) {
+              const row = bsRows[r] || [];
+              if (!row[0] || row[0] === 'ASSETS') break;
+              if (row[1] && !isNaN(Number(row[2]))) {
                 parsedStocks.push({
-                  id: `stk-${Date.now()}-${parsedStocks.length}`,
-                  ticker: first.toUpperCase(),
-                  name: String(r[1]).trim(),
-                  qty: Number(r[2]) || 0,
-                  buyPrice: Number(r[3]) || 0,
-                  currPrice: Number(r[4]) || 0,
-                  divPerShare: Number(r[8]) || 0,
-                  avgInvest: Number(r[11]) || 0
+                  id: `stk-imp-${r}-${Date.now()}`,
+                  ticker: String(row[0]).toUpperCase(),
+                  name: String(row[1]),
+                  qty: Number(row[2]) || 0,
+                  buyPrice: Number(row[3]) || 0,
+                  currPrice: Number(row[4]) || 0,
+                  divPerShare: (Number(row[8]) && Number(row[2])) ? Number(row[8]) / Number(row[2]) : 0,
+                  avgInvest: 0
                 });
               }
-            });
-
+            }
             if (parsedStocks.length > 0) state.stocks = parsedStocks;
           }
 
           closeAllModals();
           renderAll();
-          showToast('Excel workbook imported successfully!');
+          showToast('Excel data imported successfully!');
         } catch (err) {
-          console.error(err);
-          showToast('Could not parse Excel file format', 'error');
+          showToast('Could not parse Excel file', 'error');
         }
       };
       reader.readAsArrayBuffer(file);
     }
 
-    function normalizeExcelDate(val) {
-      if (typeof val === 'number') {
-        const utcDays = Math.floor(val - 25569);
-        const date = new Date(utcDays * 86400 * 1000);
-        return date.toISOString().slice(0, 10);
-      }
-      const str = String(val || '').trim();
-      if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.slice(0, 10);
-      return '2026-11-01';
-    }
-
-    // JSON Backup & Reset
     function exportJSON() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `WealthLedger_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `WealthLedger_Backup_${new Date().toISOString().slice(0,10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('JSON backup downloaded');
@@ -2267,13 +1938,13 @@
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (e) => {
+      reader.onload = function(e) {
         try {
           const parsed = JSON.parse(e.target.result);
           state = { ...structuredClone(DEFAULT_STATE), ...parsed };
           closeAllModals();
           renderAll();
-          showToast('JSON backup restored!');
+          showToast('Backup restored successfully!');
         } catch (err) {
           showToast('Invalid JSON backup file', 'error');
         }
@@ -2285,227 +1956,173 @@
       const btn = document.getElementById('reset-btn');
       if (!confirmResetArmed) {
         confirmResetArmed = true;
-        btn.textContent = 'Tap again to confirm full reset';
+        btn.textContent = 'Click again to confirm full reset';
         return;
       }
       state = structuredClone(DEFAULT_STATE);
       closeAllModals();
       renderAll();
-      showToast('Reset to Nov 2026 Workbook Defaults', 'info');
+      showToast('Reset to November 2026 workbook defaults', 'info');
     }
 
     // =========================================================================
-    // 8. CLEAN EXECUTIVE PDF SUMMARY GENERATOR (html2pdf.js)
+    // 8. CLEAN EXECUTIVE PDF SUMMARY GENERATOR
     // =========================================================================
     function downloadPDFReport() {
-      const cse = computePortfolioMetrics();
+      const cse = computeCSEMetrics();
       const { income, expenses } = getFilteredTransactions();
-      const totalInc = income.reduce((s, x) => s + (Number(x.amount) || 0), 0);
-      const totalExp = expenses.reduce((s, x) => s + (Number(x.amount) || 0), 0);
-      const netCF = totalInc - totalExp;
-
+      const totalInc = income.reduce((s, i) => s + (Number(i.amount) || 0), 0);
+      const totalExp = expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const netFlow = totalInc - totalExp;
       const totalAssets = state.assets.reduce((s, a) => s + (Number(a.amount) || 0), 0);
       const totalLiabilities = state.liabilities.reduce((s, l) => s + (Number(l.amount) || 0), 0);
       const netWorth = totalAssets - totalLiabilities;
 
-      const totalStudents = state.tuition.grades.reduce((s, g) => s + (Number(g.students) || 0), 0);
-      const projectedTuition = totalStudents * (Number(state.tuition.feePerStudent) || 0);
-      const periodLabel = state.selectedMonth === 'ALL' ? 'All Recorded Months' : state.selectedMonth;
-      const todayStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+      const periodTitle = state.selectedMonth === 'ALL' ? 'All Recorded Months (Continuous)' : state.selectedMonth;
+      const generatedDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 
       const reportHtml = `
-        <div style="font-family: 'Inter', Arial, sans-serif; color: #0f172a; padding: 24px; max-width: 800px; margin: 0 auto; font-size: 11px; line-height: 1.4;">
-          <!-- Header -->
-          <div style="display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #4f46e5; padding-bottom: 12px; margin-bottom: 16px;">
+        <div style="font-family: 'Inter', Arial, sans-serif; color: #0f172a; padding: 24px; max-width: 800px; margin: 0 auto; background: #ffffff;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #4f46e5; padding-bottom: 14px; margin-bottom: 18px;">
             <div>
               <div style="font-size: 20px; font-weight: 800; color: #1e1b4b;">WealthLedger — Executive Financial Summary</div>
-              <div style="color: #64748b; margin-top: 2px;">Period: <strong>${escapeHtml(periodLabel)}</strong> • Rate: 1 USD = ${Number(state.usdRate).toFixed(2)} LKR</div>
+              <div style="font-size: 11px; color: #64748b; margin-top: 3px;">Period: <strong>${periodTitle}</strong> &bull; Exchange Rate: 1 USD = ${Number(state.usdRate).toFixed(2)} LKR</div>
             </div>
-            <div style="text-align: right; color: #64748b;">
-              <div>Generated: ${todayStr}</div>
-              <div style="font-weight: 600; color: #4f46e5;">Living Personal Ledger</div>
+            <div style="text-align: right; font-size: 11px; color: #64748b;">
+              <div>Generated on</div>
+              <div style="font-weight: 700; color: #0f172a;">${generatedDate}</div>
             </div>
           </div>
 
-          <!-- KPI Summary Strip -->
-          <table style="width: 100%; border-collapse: collapse; margin-bottom: 18px;">
-            <tr>
-              <td style="width: 33.3%; padding: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
-                <div style="font-size: 9px; text-transform: uppercase; color: #64748b; font-weight: 700;">Period Income</div>
-                <div style="font-size: 14px; font-weight: 800; color: #059669; margin-top: 2px;">${formatLKR(totalInc, 0)}</div>
-              </td>
-              <td style="width: 33.3%; padding: 10px; background: #f8fafc; border: 1px solid #e2e8f0;">
-                <div style="font-size: 9px; text-transform: uppercase; color: #64748b; font-weight: 700;">Period Expenses</div>
-                <div style="font-size: 14px; font-weight: 800; color: #e11d48; margin-top: 2px;">${formatLKR(totalExp, 0)}</div>
-              </td>
-              <td style="width: 33.3%; padding: 10px; background: #f8fafc; border: 1px solid #e2e8f0;">
-                <div style="font-size: 9px; text-transform: uppercase; color: #64748b; font-weight: 700;">Net Cash Flow</div>
-                <div style="font-size: 14px; font-weight: 800; color: ${netCF >= 0 ? '#059669' : '#e11d48'}; margin-top: 2px;">${formatLKR(netCF, 0)}</div>
-              </td>
-            </tr>
-            <tr>
-              <td style="padding: 10px; background: #f8fafc; border: 1px solid #e2e8f0;">
-                <div style="font-size: 9px; text-transform: uppercase; color: #64748b; font-weight: 700;">Total Assets</div>
-                <div style="font-size: 14px; font-weight: 800; color: #0f172a; margin-top: 2px;">${formatLKR(totalAssets, 2)}</div>
-              </td>
-              <td style="padding: 10px; background: #f8fafc; border: 1px solid #e2e8f0;">
-                <div style="font-size: 9px; text-transform: uppercase; color: #64748b; font-weight: 700;">Total Liabilities</div>
-                <div style="font-size: 14px; font-weight: 800; color: #ea580c; margin-top: 2px;">${formatLKR(totalLiabilities, 2)}</div>
-              </td>
-              <td style="padding: 10px; background: #eef2ff; border: 1px solid #c7d2fe;">
-                <div style="font-size: 9px; text-transform: uppercase; color: #4338ca; font-weight: 700;">Net Worth</div>
-                <div style="font-size: 14px; font-weight: 800; color: #312e81; margin-top: 2px;">${formatLKR(netWorth, 2)} (${formatUSD(netWorth)})</div>
-              </td>
-            </tr>
-          </table>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px;">
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px;">
+              <div style="font-size: 10px; text-transform: uppercase; color: #64748b; font-weight: 700;">Total Income</div>
+              <div style="font-size: 15px; font-weight: 800; color: #059669; margin-top: 3px;">${formatLKR(totalInc, 0)}</div>
+              <div style="font-size: 10px; color: #64748b;">${formatUSD(totalInc)}</div>
+            </div>
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px;">
+              <div style="font-size: 10px; text-transform: uppercase; color: #64748b; font-weight: 700;">Total Expenses</div>
+              <div style="font-size: 15px; font-weight: 800; color: #e11d48; margin-top: 3px;">${formatLKR(totalExp, 0)}</div>
+              <div style="font-size: 10px; color: #64748b;">${formatUSD(totalExp)}</div>
+            </div>
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px;">
+              <div style="font-size: 10px; text-transform: uppercase; color: #64748b; font-weight: 700;">Monthly Net Cash Flow</div>
+              <div style="font-size: 15px; font-weight: 800; color: ${netFlow >= 0 ? '#059669' : '#e11d48'}; margin-top: 3px;">${netFlow >= 0 ? '+' : ''}${formatLKR(netFlow, 0)}</div>
+              <div style="font-size: 10px; color: #64748b;">${formatUSD(netFlow)}</div>
+            </div>
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px;">
+              <div style="font-size: 10px; text-transform: uppercase; color: #64748b; font-weight: 700;">Total Assets</div>
+              <div style="font-size: 15px; font-weight: 800; color: #0f172a; margin-top: 3px;">${formatLKR(totalAssets, 2)}</div>
+              <div style="font-size: 10px; color: #64748b;">${formatUSD(totalAssets)}</div>
+            </div>
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px;">
+              <div style="font-size: 10px; text-transform: uppercase; color: #64748b; font-weight: 700;">Total Liabilities</div>
+              <div style="font-size: 15px; font-weight: 800; color: #ea580c; margin-top: 3px;">${formatLKR(totalLiabilities, 2)}</div>
+              <div style="font-size: 10px; color: #64748b;">${formatUSD(totalLiabilities)}</div>
+            </div>
+            <div style="background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 10px; padding: 10px;">
+              <div style="font-size: 10px; text-transform: uppercase; color: #4338ca; font-weight: 700;">Net Worth</div>
+              <div style="font-size: 15px; font-weight: 800; color: #312e81; margin-top: 3px;">${formatLKR(netWorth, 2)}</div>
+              <div style="font-size: 10px; color: #4338ca; font-weight: 600;">${formatUSD(netWorth)}</div>
+            </div>
+          </div>
 
-          <!-- Income & Tuition Side-by-Side -->
-          <div style="display: flex; gap: 16px; margin-bottom: 16px;">
-            <div style="flex: 1;">
-              <div style="font-size: 12px; font-weight: 700; color: #1e293b; margin-bottom: 6px; border-bottom: 1px solid #cbd5e1; padding-bottom: 3px;">Income (${escapeHtml(periodLabel)})</div>
-              <table style="width: 100%; border-collapse: collapse;">
-                <thead>
-                  <tr style="background: #f1f5f9; text-align: left;">
-                    <th style="padding: 5px; border: 1px solid #e2e8f0;">Date</th>
-                    <th style="padding: 5px; border: 1px solid #e2e8f0;">Source</th>
-                    <th style="padding: 5px; border: 1px solid #e2e8f0; text-align: right;">Amount</th>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+            <div>
+              <div style="font-size: 12px; font-weight: 700; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin-bottom: 6px;">Assets Breakdown</div>
+              <table style="width: 100%; font-size: 11px; border-collapse: collapse;">
+                ${state.assets.map(a => `
+                  <tr>
+                    <td style="padding: 4px 0; color: #334155;">${escapeHtml(a.name)}</td>
+                    <td style="padding: 4px 0; text-align: right; font-weight: 700;">${formatLKR(a.amount, 2)}</td>
                   </tr>
-                </thead>
-                <tbody>
-                  ${income.map(i => `
-                    <tr>
-                      <td style="padding: 4px 5px; border: 1px solid #e2e8f0;">${escapeHtml(i.date)}</td>
-                      <td style="padding: 4px 5px; border: 1px solid #e2e8f0;">${escapeHtml(i.source)}</td>
-                      <td style="padding: 4px 5px; border: 1px solid #e2e8f0; text-align: right; font-weight: 600;">${formatLKR(i.amount, 0)}</td>
-                    </tr>
-                  `).join('')}
-                </tbody>
+                `).join('')}
+                <tr style="border-top: 1px solid #94a3b8; font-weight: 800;">
+                  <td style="padding-top: 6px;">Total Assets</td>
+                  <td style="padding-top: 6px; text-align: right;">${formatLKR(totalAssets, 2)}</td>
+                </tr>
               </table>
             </div>
-
-            <div style="flex: 1;">
-              <div style="font-size: 12px; font-weight: 700; color: #1e293b; margin-bottom: 6px; border-bottom: 1px solid #cbd5e1; padding-bottom: 3px;">Tuition Projection</div>
-              <table style="width: 100%; border-collapse: collapse;">
-                <thead>
-                  <tr style="background: #f1f5f9; text-align: left;">
-                    <th style="padding: 5px; border: 1px solid #e2e8f0;">Class</th>
-                    <th style="padding: 5px; border: 1px solid #e2e8f0; text-align: right;">Students</th>
-                    <th style="padding: 5px; border: 1px solid #e2e8f0; text-align: right;">Projected</th>
+            <div>
+              <div style="font-size: 12px; font-weight: 700; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin-bottom: 6px;">Liabilities Breakdown</div>
+              <table style="width: 100%; font-size: 11px; border-collapse: collapse;">
+                ${state.liabilities.map(l => `
+                  <tr>
+                    <td style="padding: 4px 0; color: #334155;">${escapeHtml(l.name)}</td>
+                    <td style="padding: 4px 0; text-align: right; font-weight: 700; color: #ea580c;">${formatLKR(l.amount, 2)}</td>
                   </tr>
-                </thead>
-                <tbody>
-                  ${state.tuition.grades.map(g => `
-                    <tr>
-                      <td style="padding: 4px 5px; border: 1px solid #e2e8f0;">${escapeHtml(g.grade)}</td>
-                      <td style="padding: 4px 5px; border: 1px solid #e2e8f0; text-align: right;">${g.students}</td>
-                      <td style="padding: 4px 5px; border: 1px solid #e2e8f0; text-align: right;">${formatLKR(g.students * state.tuition.feePerStudent, 0)}</td>
-                    </tr>
-                  `).join('')}
-                  <tr style="background: #eef2ff; font-weight: 700;">
-                    <td style="padding: 5px; border: 1px solid #e2e8f0;">Total (${totalStudents} @ ${state.tuition.feePerStudent})</td>
-                    <td style="padding: 5px; border: 1px solid #e2e8f0; text-align: right;">${totalStudents}</td>
-                    <td style="padding: 5px; border: 1px solid #e2e8f0; text-align: right; color: #4338ca;">${formatLKR(projectedTuition, 0)}</td>
-                  </tr>
-                </tbody>
+                `).join('')}
+                <tr style="border-top: 1px solid #94a3b8; font-weight: 800;">
+                  <td style="padding-top: 6px;">Total Liabilities</td>
+                  <td style="padding-top: 6px; text-align: right; color: #ea580c;">${formatLKR(totalLiabilities, 2)}</td>
+                </tr>
               </table>
             </div>
           </div>
 
-          <!-- Expenses Table -->
-          <div style="margin-bottom: 18px;">
-            <div style="font-size: 12px; font-weight: 700; color: #1e293b; margin-bottom: 6px; border-bottom: 1px solid #cbd5e1; padding-bottom: 3px;">Expenses (${escapeHtml(periodLabel)})</div>
-            <table style="width: 100%; border-collapse: collapse;">
+          <div style="margin-bottom: 20px;">
+            <div style="font-size: 12px; font-weight: 700; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin-bottom: 6px;">
+              CSE Equity Portfolio (Value: ${formatLKR(cse.totalValue, 2)} | Dividend Yield: ${cse.portfolioYield.toFixed(2)}%)
+            </div>
+            <table style="width: 100%; font-size: 10px; border-collapse: collapse;">
               <thead>
                 <tr style="background: #f1f5f9; text-align: left;">
-                  <th style="padding: 5px; border: 1px solid #e2e8f0;">Date</th>
-                  <th style="padding: 5px; border: 1px solid #e2e8f0;">Description</th>
-                  <th style="padding: 5px; border: 1px solid #e2e8f0;">Category</th>
-                  <th style="padding: 5px; border: 1px solid #e2e8f0;">Type</th>
-                  <th style="padding: 5px; border: 1px solid #e2e8f0; text-align: right;">Amount</th>
+                  <th style="padding: 5px;">Ticker</th>
+                  <th style="padding: 5px;">Company</th>
+                  <th style="padding: 5px; text-align: right;">Qty</th>
+                  <th style="padding: 5px; text-align: right;">Buy</th>
+                  <th style="padding: 5px; text-align: right;">Curr</th>
+                  <th style="padding: 5px; text-align: right;">Market Value</th>
+                  <th style="padding: 5px; text-align: right;">Gain/Loss</th>
                 </tr>
               </thead>
               <tbody>
-                ${expenses.map(e => `
-                  <tr>
-                    <td style="padding: 4px 5px; border: 1px solid #e2e8f0;">${escapeHtml(e.date)}</td>
-                    <td style="padding: 4px 5px; border: 1px solid #e2e8f0;">${escapeHtml(e.description)}</td>
-                    <td style="padding: 4px 5px; border: 1px solid #e2e8f0;">${escapeHtml(e.category)}</td>
-                    <td style="padding: 4px 5px; border: 1px solid #e2e8f0;">${escapeHtml(e.type)}</td>
-                    <td style="padding: 4px 5px; border: 1px solid #e2e8f0; text-align: right; font-weight: 600;">${formatLKR(e.amount, 0)}</td>
+                ${cse.stocks.map(s => `
+                  <tr style="border-bottom: 1px solid #f1f5f9;">
+                    <td style="padding: 4px 5px; font-weight: 700;">${escapeHtml(s.ticker)}</td>
+                    <td style="padding: 4px 5px;">${escapeHtml(s.name)}</td>
+                    <td style="padding: 4px 5px; text-align: right;">${s.qty}</td>
+                    <td style="padding: 4px 5px; text-align: right;">${formatNum(s.buyPrice, 2)}</td>
+                    <td style="padding: 4px 5px; text-align: right;">${formatNum(s.currPrice, 2)}</td>
+                    <td style="padding: 4px 5px; text-align: right; font-weight: 700;">${formatNum(s.marketValue, 2)}</td>
+                    <td style="padding: 4px 5px; text-align: right; color: ${s.gainLoss >= 0 ? '#059669' : '#e11d48'};">${s.gainLoss >= 0 ? '+' : ''}${formatNum(s.gainLoss, 2)}</td>
                   </tr>
                 `).join('')}
               </tbody>
             </table>
           </div>
 
-          <!-- Balance Sheet Assets & Liabilities -->
-          <div style="display: flex; gap: 16px; margin-bottom: 18px; page-break-inside: avoid;">
-            <div style="flex: 1;">
-              <div style="font-size: 12px; font-weight: 700; color: #1e293b; margin-bottom: 6px; border-bottom: 1px solid #cbd5e1; padding-bottom: 3px;">Balance Sheet — Assets</div>
-              <table style="width: 100%; border-collapse: collapse;">
-                <tbody>
-                  ${state.assets.map(a => `
-                    <tr>
-                      <td style="padding: 4px 5px; border: 1px solid #e2e8f0;">${escapeHtml(a.name)}</td>
-                      <td style="padding: 4px 5px; border: 1px solid #e2e8f0; text-align: right; font-weight: 600;">${formatLKR(a.amount, 2)}</td>
-                    </tr>
-                  `).join('')}
-                  <tr style="background: #f1f5f9; font-weight: 700;">
-                    <td style="padding: 5px; border: 1px solid #e2e8f0;">Total Assets</td>
-                    <td style="padding: 5px; border: 1px solid #e2e8f0; text-align: right;">${formatLKR(totalAssets, 2)}</td>
-                  </tr>
-                </tbody>
-              </table>
+          <div>
+            <div style="font-size: 12px; font-weight: 700; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin-bottom: 6px;">
+              Transactions (${periodTitle})
             </div>
-
-            <div style="flex: 1;">
-              <div style="font-size: 12px; font-weight: 700; color: #1e293b; margin-bottom: 6px; border-bottom: 1px solid #cbd5e1; padding-bottom: 3px;">Balance Sheet — Liabilities</div>
-              <table style="width: 100%; border-collapse: collapse;">
-                <tbody>
-                  ${state.liabilities.map(l => `
-                    <tr>
-                      <td style="padding: 4px 5px; border: 1px solid #e2e8f0;">${escapeHtml(l.name)} ${l.schedule ? `<span style="color:#64748b;font-size:9px;">(${escapeHtml(l.schedule)})</span>` : ''}</td>
-                      <td style="padding: 4px 5px; border: 1px solid #e2e8f0; text-align: right; font-weight: 600;">${formatLKR(l.amount, 2)}</td>
-                    </tr>
-                  `).join('')}
-                  <tr style="background: #f1f5f9; font-weight: 700;">
-                    <td style="padding: 5px; border: 1px solid #e2e8f0;">Total Liabilities</td>
-                    <td style="padding: 5px; border: 1px solid #e2e8f0; text-align: right;">${formatLKR(totalLiabilities, 2)}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- CSE Portfolio Table -->
-          <div style="page-break-inside: avoid;">
-            <div style="font-size: 12px; font-weight: 700; color: #1e293b; margin-bottom: 6px; border-bottom: 1px solid #cbd5e1; padding-bottom: 3px;">
-              CSE Stock Portfolio (Value: ${formatLKR(cse.totalValue, 2)} | Est. Annual Dividend: ${formatLKR(cse.totalDiv, 2)} | Yield: ${cse.portfolioYield.toFixed(2)}%)
-            </div>
-            <table style="width: 100%; border-collapse: collapse; font-size: 10px;">
+            <table style="width: 100%; font-size: 10px; border-collapse: collapse;">
               <thead>
                 <tr style="background: #f1f5f9; text-align: left;">
-                  <th style="padding: 4px; border: 1px solid #e2e8f0;">Ticker</th>
-                  <th style="padding: 4px; border: 1px solid #e2e8f0;">Company</th>
-                  <th style="padding: 4px; border: 1px solid #e2e8f0; text-align: right;">Qty</th>
-                  <th style="padding: 4px; border: 1px solid #e2e8f0; text-align: right;">Buy</th>
-                  <th style="padding: 4px; border: 1px solid #e2e8f0; text-align: right;">Curr</th>
-                  <th style="padding: 4px; border: 1px solid #e2e8f0; text-align: right;">Market Value</th>
-                  <th style="padding: 4px; border: 1px solid #e2e8f0; text-align: right;">Gain/Loss</th>
-                  <th style="padding: 4px; border: 1px solid #e2e8f0; text-align: right;">Ann. Div</th>
+                  <th style="padding: 5px;">Date</th>
+                  <th style="padding: 5px;">Type</th>
+                  <th style="padding: 5px;">Description</th>
+                  <th style="padding: 5px;">Category</th>
+                  <th style="padding: 5px; text-align: right;">Amount (LKR)</th>
                 </tr>
               </thead>
               <tbody>
-                ${cse.stocks.map(s => `
-                  <tr>
-                    <td style="padding: 4px; border: 1px solid #e2e8f0; font-weight: 700;">${escapeHtml(s.ticker)}</td>
-                    <td style="padding: 4px; border: 1px solid #e2e8f0;">${escapeHtml(s.name)}</td>
-                    <td style="padding: 4px; border: 1px solid #e2e8f0; text-align: right;">${s.qty}</td>
-                    <td style="padding: 4px; border: 1px solid #e2e8f0; text-align: right;">${formatNum(s.buyPrice, 2)}</td>
-                    <td style="padding: 4px; border: 1px solid #e2e8f0; text-align: right;">${formatNum(s.currPrice, 2)}</td>
-                    <td style="padding: 4px; border: 1px solid #e2e8f0; text-align: right; font-weight: 600;">${formatNum(s.marketValue, 2)}</td>
-                    <td style="padding: 4px; border: 1px solid #e2e8f0; text-align: right; color: ${s.gainLoss >= 0 ? '#059669' : '#e11d48'};">${formatNum(s.gainLoss, 2)}</td>
-                    <td style="padding: 4px; border: 1px solid #e2e8f0; text-align: right;">${formatNum(s.annualDiv, 2)}</td>
+                ${income.map(i => `
+                  <tr style="border-bottom: 1px solid #f1f5f9;">
+                    <td style="padding: 4px 5px;">${escapeHtml(i.date)}</td>
+                    <td style="padding: 4px 5px; color: #059669; font-weight: 700;">Income</td>
+                    <td style="padding: 4px 5px;">${escapeHtml(i.source)}</td>
+                    <td style="padding: 4px 5px;">Inflow</td>
+                    <td style="padding: 4px 5px; text-align: right; color: #059669; font-weight: 700;">+${formatNum(i.amount, 0)}</td>
+                  </tr>
+                `).join('')}
+                ${expenses.map(e => `
+                  <tr style="border-bottom: 1px solid #f1f5f9;">
+                    <td style="padding: 4px 5px;">${escapeHtml(e.date)}</td>
+                    <td style="padding: 4px 5px; color: #e11d48; font-weight: 700;">Expense (${escapeHtml(e.type)})</td>
+                    <td style="padding: 4px 5px;">${escapeHtml(e.description)}</td>
+                    <td style="padding: 4px 5px;">${escapeHtml(e.category)}</td>
+                    <td style="padding: 4px 5px; text-align: right; color: #e11d48; font-weight: 700;">-${formatNum(e.amount, 0)}</td>
                   </tr>
                 `).join('')}
               </tbody>
@@ -2514,32 +2131,163 @@
         </div>
       `;
 
-      const container = document.getElementById('pdf-export-wrapper');
-      container.innerHTML = reportHtml;
-      container.classList.remove('hidden');
-
-      showToast('Generating executive PDF summary...', 'info');
-
-      const filename = `WealthLedger_Summary_${state.selectedMonth}_${new Date().toISOString().slice(0, 10)}.pdf`;
-      const opt = {
-        margin: [0.3, 0.3, 0.3, 0.3],
-        filename: filename,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true },
-        jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
-      };
+      const wrapper = document.getElementById('pdf-export-wrapper');
+      wrapper.innerHTML = reportHtml;
+      wrapper.classList.remove('hidden');
 
       if (typeof html2pdf !== 'undefined') {
-        html2pdf().set(opt).from(container).save().then(() => {
-          container.classList.add('hidden');
-          showToast(`Downloaded ${filename}`);
+        showToast('Generating executive PDF...', 'info');
+        const opt = {
+          margin: 8,
+          filename: `WealthLedger_Summary_${state.selectedMonth}.pdf`,
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+        html2pdf().set(opt).from(wrapper).save().then(() => {
+          wrapper.classList.add('hidden');
+          wrapper.innerHTML = '';
+          showToast('PDF summary downloaded!');
         }).catch(() => {
-          container.classList.add('hidden');
+          wrapper.classList.add('hidden');
           window.print();
         });
       } else {
-        container.classList.add('hidden');
+        wrapper.classList.add('hidden');
         window.print();
+      }
+    }
+
+    // =========================================================================
+    // 8B. GOOGLE SHEETS LIVE SYNC ENGINE
+    // =========================================================================
+    function setSyncStatus(status, labelText) {
+      const dot = document.getElementById('sync-status-dot');
+      const lbl = document.getElementById('sync-status-label');
+      if (!dot || !lbl) return;
+      lbl.textContent = labelText;
+      if (status === 'connected') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+      } else if (status === 'syncing') {
+        dot.className = 'w-2 h-2 rounded-full bg-indigo-500 animate-ping';
+      } else if (status === 'error') {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+      }
+    }
+
+    function openSyncModal() {
+      openModal('sync-modal');
+      document.getElementById('sync-url-input').value = syncConfig.url || '';
+      document.getElementById('sync-pin-input').value = syncConfig.pin || '';
+      document.getElementById('sync-auto-toggle').checked = syncConfig.autoSync !== false;
+      document.getElementById('sync-last-time').textContent = syncConfig.lastSynced || 'Never';
+    }
+
+    function saveSyncConfig() {
+      syncConfig.url = document.getElementById('sync-url-input').value.trim();
+      syncConfig.pin = document.getElementById('sync-pin-input').value.trim();
+      syncConfig.autoSync = document.getElementById('sync-auto-toggle').checked;
+      persistSyncConfig();
+      if (syncConfig.url && syncConfig.pin) {
+        setSyncStatus('connected', 'Connected');
+        showToast('Sync credentials saved');
+      } else {
+        setSyncStatus('local', 'Local Mode');
+        showToast('Switched to Local Mode', 'info');
+      }
+    }
+
+    async function pullFromGoogleSheet(silent = false) {
+      if (document.getElementById('sync-url-input') && !silent) {
+        saveSyncConfig();
+      }
+      if (!syncConfig.url || !syncConfig.pin) {
+        if (!silent) showToast('Enter your Web App URL and PIN first', 'error');
+        return;
+      }
+
+      try {
+        setSyncStatus('syncing', 'Pulling...');
+        const sep = syncConfig.url.includes('?') ? '&' : '?';
+        const endpoint = `${syncConfig.url}${sep}action=getAll&token=${encodeURIComponent(syncConfig.pin)}`;
+        const res = await fetch(endpoint);
+        const json = await res.json();
+
+        if (!json.ok) {
+          throw new Error(json.error || 'Failed to read Google Sheet');
+        }
+
+        const remote = json.data || {};
+        if (Array.isArray(remote.income)) state.income = remote.income;
+        if (Array.isArray(remote.expenses)) state.expenses = remote.expenses;
+        if (Array.isArray(remote.stocks) && remote.stocks.length > 0) state.stocks = remote.stocks;
+        if (Array.isArray(remote.assets) && remote.assets.length > 0) state.assets = remote.assets;
+        if (Array.isArray(remote.liabilities) && remote.liabilities.length > 0) state.liabilities = remote.liabilities;
+        if (remote.usdRate) state.usdRate = Number(remote.usdRate);
+        if (remote.tuition && Array.isArray(remote.tuition.grades)) state.tuition = remote.tuition;
+        if (remote.pipeline && Array.isArray(remote.pipeline.incomeToCome)) state.pipeline = remote.pipeline;
+        if (Array.isArray(remote.quickNotes)) state.quickNotes = remote.quickNotes;
+        if (Array.isArray(remote.dadFundBreakdown)) state.dadFundBreakdown = remote.dadFundBreakdown;
+
+        syncConfig.lastSynced = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        persistSyncConfig();
+        const lastEl = document.getElementById('sync-last-time');
+        if (lastEl) lastEl.textContent = syncConfig.lastSynced;
+
+        renderAll(false);
+        setSyncStatus('connected', 'Connected');
+        if (!silent) {
+          closeAllModals();
+          showToast('Synced latest data from Google Sheet!');
+        }
+      } catch (err) {
+        console.error(err);
+        setSyncStatus('error', 'Sync Error');
+        if (!silent) showToast(`Sync failed: ${err.message}`, 'error');
+      }
+    }
+
+    async function pushToGoogleSheet(manual = false) {
+      if (manual && document.getElementById('sync-url-input')) {
+        saveSyncConfig();
+      }
+      if (!syncConfig.url || !syncConfig.pin) {
+        if (manual) showToast('Enter your Web App URL and PIN first', 'error');
+        return;
+      }
+
+      try {
+        setSyncStatus('syncing', 'Syncing...');
+        const res = await fetch(syncConfig.url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'syncAll',
+            token: syncConfig.pin,
+            state: state
+          })
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          throw new Error(json.error || 'Failed to push to Google Sheet');
+        }
+
+        syncConfig.lastSynced = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        persistSyncConfig();
+        const lastEl = document.getElementById('sync-last-time');
+        if (lastEl) lastEl.textContent = syncConfig.lastSynced;
+
+        setSyncStatus('connected', 'Connected');
+        if (manual) {
+          closeAllModals();
+          showToast('All data pushed to Google Sheet!');
+        }
+      } catch (err) {
+        console.error(err);
+        setSyncStatus('error', 'Sync Error');
+        if (manual) showToast(`Push failed: ${err.message}`, 'error');
       }
     }
 
