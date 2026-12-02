@@ -146,78 +146,68 @@
   </header>
 
   <!-- Main Content Container -->
-  <main class="max-w-3xl mx-auto px-4 sm:px-6 pt-5 space-y-5">
+  <main class="max-w-2xl mx-auto px-4 sm:px-6 pt-4 space-y-4">
 
-    <!-- Clean 3-Card Focus Strip -->
-    <section aria-label="Financial Snapshot" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-      <!-- Net Worth Hero -->
+    <!-- Clean 2-Card Summary Strip (Simple & Scannable on Phone) -->
+    <section aria-label="Financial Snapshot" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <!-- Card 1: Selected Month Cash Flow -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wide text-slate-400">Cash Flow (<span class="kpi-period-label">2026-12</span>)</span>
+          <span id="kpi-net-cashflow-usd" class="text-[11px] font-medium text-slate-400 tabular-nums">$0.00</span>
+        </div>
+        <div id="kpi-net-cashflow" class="mt-1.5 text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">LKR 0</div>
+        <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs tabular-nums">
+          <span class="text-emerald-600 dark:text-emerald-400 font-bold">In: <span id="kpi-income">LKR 0</span></span>
+          <span class="text-rose-600 dark:text-rose-400 font-bold">Out: <span id="kpi-expenses">LKR 0</span></span>
+        </div>
+      </div>
+
+      <!-- Card 2: Total Net Worth -->
       <div class="bg-gradient-to-br from-indigo-600 to-violet-700 rounded-2xl p-4 text-white shadow-md shadow-indigo-500/15 flex flex-col justify-between">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-indigo-100">Net Worth</span>
-          <span class="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-semibold">Assets − Debts</span>
+          <span class="text-xs font-bold uppercase tracking-wide text-indigo-100">Total Net Worth</span>
+          <span id="kpi-networth-usd" class="px-2 py-0.5 rounded-full bg-white/15 text-[11px] font-semibold tabular-nums">$377.62</span>
         </div>
-        <div class="mt-2">
-          <div id="kpi-networth" class="text-xl font-extrabold tabular-nums">LKR 125,558.60</div>
-          <div id="kpi-networth-usd" class="text-xs text-indigo-100 tabular-nums mt-0.5">USD $377.62</div>
-        </div>
-      </div>
-
-      <!-- Period Cash Flow -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Cash Flow (<span class="kpi-period-label">2026-11</span>)</span>
-          <span id="kpi-net-cashflow-usd" class="text-[11px] font-medium text-slate-400 tabular-nums">-$404.36</span>
-        </div>
-        <div id="kpi-net-cashflow" class="mt-2 text-xl font-extrabold text-rose-600 dark:text-rose-400 tabular-nums">-LKR 134,450</div>
-        <div class="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] tabular-nums">
-          <span class="text-emerald-600 dark:text-emerald-400 font-semibold">In: <span id="kpi-income">LKR 103,600</span></span>
-          <span class="text-rose-600 dark:text-rose-400 font-semibold">Out: <span id="kpi-expenses">LKR 238,050</span></span>
-        </div>
-      </div>
-
-      <!-- Assets vs Liabilities -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
-        <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Assets vs. Liabilities</span>
-        <div class="mt-2 space-y-1.5 text-xs tabular-nums">
-          <div class="flex items-center justify-between">
-            <span class="text-slate-500 dark:text-slate-400">Total Assets</span>
-            <span id="kpi-assets" class="font-bold text-slate-900 dark:text-white">LKR 661,158.60</span>
-          </div>
-          <div class="flex items-center justify-between">
-            <span class="text-slate-500 dark:text-slate-400">Total Debts</span>
-            <span id="kpi-liabilities" class="font-bold text-orange-600 dark:text-orange-400">LKR 535,600.00</span>
-          </div>
-        </div>
-        <div class="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-400 tabular-nums">
-          <span id="kpi-assets-usd">$1,988.45</span>
-          <span id="kpi-liabilities-usd">$1,610.83</span>
+        <div id="kpi-networth" class="mt-1.5 text-2xl font-extrabold tabular-nums">LKR 125,558.60</div>
+        <div class="mt-3 pt-2.5 border-t border-white/15 flex items-center justify-between text-xs text-indigo-100 tabular-nums">
+          <span>Assets: <strong id="kpi-assets" class="text-white">LKR 661,158</strong></span>
+          <span>Debts: <strong id="kpi-liabilities" class="text-amber-200">LKR 535,600</strong></span>
         </div>
       </div>
     </section>
 
-    <!-- Clean 3-Pill Navigation & Quick Add Buttons -->
-    <div class="flex flex-wrap items-center justify-between gap-2.5 no-print">
-      <div class="inline-flex p-1 rounded-2xl bg-slate-200/70 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 w-full sm:w-auto">
-        <button id="tab-btn-activity" onclick="switchTab('activity')" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm cursor-pointer">
-          Activity
-        </button>
-        <button id="tab-btn-trackers" onclick="switchTab('trackers')" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer">
-          Trackers
-        </button>
-        <button id="tab-btn-wealth" onclick="switchTab('wealth')" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer">
-          Net Worth &amp; Stocks
-        </button>
-      </div>
+    <!-- Big Thumb-Friendly Quick Add Buttons -->
+    <div class="grid grid-cols-2 gap-2.5 no-print">
+      <button onclick="openIncomeModal()" class="py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-sm font-bold shadow-sm flex items-center justify-center gap-1.5 transition cursor-pointer">
+        <span class="text-base leading-none">+</span><span>Add Income</span>
+      </button>
+      <button onclick="openExpenseModal()" class="py-3 px-4 rounded-2xl bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white text-sm font-bold shadow-sm flex items-center justify-center gap-1.5 transition cursor-pointer">
+        <span class="text-base leading-none">+</span><span>Add Expense</span>
+      </button>
+    </div>
 
-      <!-- Primary Log Buttons -->
-      <div class="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
-        <button onclick="openIncomeModal()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold shadow-sm text-center transition cursor-pointer">
-          + Income
-        </button>
-        <button onclick="openExpenseModal()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold shadow-sm text-center transition cursor-pointer">
-          + Expense
-        </button>
-      </div>
+    <!-- 1-Tap Quick-Log Automation Strip (Bus-Friendly Instant Logging) -->
+    <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-print">
+      <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0 mr-1">⚡ 1-Tap:</span>
+      <button onclick="quickLogEntry('EXPENSE', 'Lunch / Food', 'Food & Drinks', 'Needs', 650)" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-rose-400 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer transition">🍛 Lunch 650</button>
+      <button onclick="quickLogEntry('EXPENSE', 'Bus / Uber Ride', 'Transport & Fuel', 'Needs', 350)" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-rose-400 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer transition">🚌 Ride 350</button>
+      <button onclick="quickLogEntry('EXPENSE', 'Petrol', 'Transport & Fuel', 'Needs', 3000)" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-rose-400 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer transition">⛽ Petrol 3k</button>
+      <button onclick="quickLogEntry('EXPENSE', 'Coffee / Snack', 'Food & Drinks', 'Wants', 500)" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-rose-400 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer transition">☕ Snack 500</button>
+      <button onclick="quickLogEntry('INCOME', 'Tuition Payment', '', '', 5000)" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold text-emerald-700 dark:text-emerald-300 cursor-pointer transition">🎓 +Tuition 5k</button>
+    </div>
+
+    <!-- Clean 3-Pill View Switcher -->
+    <div class="inline-flex p-1 rounded-2xl bg-slate-200/70 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 w-full no-print">
+      <button id="tab-btn-activity" onclick="switchTab('activity')" class="flex-1 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm cursor-pointer">
+        Activity
+      </button>
+      <button id="tab-btn-trackers" onclick="switchTab('trackers')" class="flex-1 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer">
+        Tuition &amp; Pipeline
+      </button>
+      <button id="tab-btn-wealth" onclick="switchTab('wealth')" class="flex-1 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer">
+        Net Worth &amp; Stocks
+      </button>
     </div>
 
     <!-- ===================================================================== -->
@@ -245,11 +235,11 @@
       </div>
 
       <!-- Collapsible Spending Breakdown & Visual Charts -->
-      <details open class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-4 group">
+      <details class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-4 group">
         <summary class="flex items-center justify-between cursor-pointer list-none">
           <div>
-            <h2 class="text-sm font-bold text-slate-900 dark:text-white">Visual Charts, Spending &amp; Wants vs. Needs</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Category breakdown, Income vs. Expense &amp; ratios</p>
+            <h2 class="text-sm font-bold text-slate-900 dark:text-white">Charts &amp; Spending Breakdown</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Tap to view category charts &amp; Wants vs. Needs</p>
           </div>
           <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 group-open:rotate-180 transition-transform">▼</span>
         </summary>
@@ -557,7 +547,7 @@
       </div>
       <div>
         <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Description</label>
-        <input type="text" id="expense-desc" placeholder="e.g. Petrol, Lunch, Saving installment" required class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-rose-500 focus:outline-none" />
+        <input type="text" id="expense-desc" oninput="autoCategorizeExpense(this.value)" placeholder="e.g. Petrol, Lunch, Saving installment" required class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-rose-500 focus:outline-none" />
       </div>
       <div class="grid grid-cols-2 gap-3">
         <div>
@@ -774,10 +764,10 @@
   </div>
 
   <!-- 8. Start Next Month / Reset Monthly Data Modal -->
-  <div id="next-month-modal" class="fixed inset-x-4 bottom-4 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-full sm:max-w-md bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl z-50 hidden p-5 space-y-4">
+  <div id="next-month-modal" class="fixed inset-x-4 bottom-4 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-full sm:max-w-md bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl z-50 hidden p-5 space-y-4 max-h-[90vh] overflow-y-auto">
     <div class="flex items-center justify-between">
       <div>
-        <h3 class="text-base font-bold text-slate-900 dark:text-white">Start Next Month / Reset Monthly</h3>
+        <h3 class="text-base font-bold text-slate-900 dark:text-white">Start Next Month &amp; Auto-Fill</h3>
         <p class="text-xs text-slate-500 dark:text-slate-400">Your Balance Sheet &amp; CSE Stocks stay untouched</p>
       </div>
       <button type="button" onclick="closeAllModals()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
@@ -788,15 +778,31 @@
       <input type="month" id="next-month-input" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
     </div>
 
-    <div class="space-y-2.5">
-      <button type="button" onclick="executeMonthRollover('archive')" class="w-full p-3.5 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/80 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-left transition cursor-pointer">
-        <div class="text-xs sm:text-sm font-bold text-emerald-800 dark:text-emerald-300">1. Start Fresh Month (Recommended)</div>
-        <div class="text-[11px] text-emerald-700/80 dark:text-emerald-400/80 mt-0.5">Switches to the new month with LKR 0 income &amp; LKR 0 expenses while keeping past months in history &amp; Google Sheets.</div>
+    <!-- Recurring Monthly Auto-Fill Templates -->
+    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Auto-Insert Recurring Monthly Items:</span>
+        <button type="button" onclick="addRecurringItem()" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">+ Add Rule</button>
+      </div>
+      <div id="recurring-rules-list" class="space-y-1.5 max-h-36 overflow-y-auto">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+
+    <div class="space-y-2">
+      <button type="button" onclick="executeMonthRollover('auto')" class="w-full p-3.5 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/80 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-left transition cursor-pointer">
+        <div class="text-xs sm:text-sm font-bold text-indigo-800 dark:text-indigo-300">1. Start Month + Auto-Insert Checked Rules (Smart)</div>
+        <div class="text-[11px] text-indigo-700/80 dark:text-indigo-400/80 mt-0.5">Opens the new month, inserts your checked recurring bills/income automatically, and archives past months.</div>
       </button>
 
-      <button type="button" onclick="executeMonthRollover('wipe')" class="w-full p-3.5 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-left transition cursor-pointer">
-        <div class="text-xs sm:text-sm font-bold text-rose-700 dark:text-rose-300">2. Clear All Monthly Logs &amp; Start Fresh</div>
-        <div class="text-[11px] text-rose-600/80 dark:text-rose-400/80 mt-0.5">Deletes all previous income/expense rows completely and starts the selected month from a blank slate.</div>
+      <button type="button" onclick="executeMonthRollover('archive')" class="w-full p-3 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/80 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-left transition cursor-pointer">
+        <div class="text-xs sm:text-sm font-bold text-emerald-800 dark:text-emerald-300">2. Start Completely Blank Month (LKR 0)</div>
+        <div class="text-[11px] text-emerald-700/80 dark:text-emerald-400/80 mt-0.5">Starts at LKR 0 income &amp; LKR 0 expenses while keeping past months in history &amp; Google Sheets.</div>
+      </button>
+
+      <button type="button" onclick="executeMonthRollover('wipe')" class="w-full p-3 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-left transition cursor-pointer">
+        <div class="text-xs sm:text-sm font-bold text-rose-700 dark:text-rose-300">3. Clear All Monthly Logs &amp; Start Fresh</div>
+        <div class="text-[11px] text-rose-600/80 dark:text-rose-400/80 mt-0.5">Deletes all previous income/expense rows completely and starts from a blank slate.</div>
       </button>
     </div>
 
@@ -845,7 +851,7 @@
 
     const DEFAULT_STATE = {
       usdRate: 332.50,
-      selectedMonth: '2026-11',
+      selectedMonth: new Date().toISOString().slice(0, 7),
       income: [
         { id: 'inc-1', date: '2026-11-16', source: 'tuition', amount: 3600 },
         { id: 'inc-2', date: '2026-11-16', source: 'manusha receive', amount: 100000 }
@@ -924,6 +930,12 @@
         { label: 'Dad Bank Com', amount: 0 },
         { label: 'Dad Due', amount: 460000 },
         { label: 'Dad Cash', amount: 77000 }
+      ],
+      recurring: [
+        { id: 'rec-1', kind: 'INCOME', title: 'Monthly Tuition Projected', category: '', type: 'Needs', amount: 17670, enabled: true },
+        { id: 'rec-2', kind: 'EXPENSE', title: 'Saving installment', category: 'Investments and saving', type: 'Needs', amount: 12200, enabled: true },
+        { id: 'rec-3', kind: 'EXPENSE', title: 'Bank Loan installment', category: 'Bank & Financial Fees', type: 'Needs', amount: 4700, enabled: true },
+        { id: 'rec-4', kind: 'EXPENSE', title: 'Okith installment', category: 'Lending / Loans', type: 'Needs', amount: 5750, enabled: true }
       ]
     };
 
@@ -936,6 +948,8 @@
     let categoryChartInstance = null;
     let incExpChartInstance = null;
     let cseChartInstance = null;
+    let isPushingToCloud = false;
+    let pendingCloudPush = false;
 
     function loadState() {
       try {
@@ -945,6 +959,21 @@
         return { ...structuredClone(DEFAULT_STATE), ...parsed };
       } catch (e) {
         return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState(triggerCloudSync = true) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Local save failed:', e);
+      }
+      if (triggerCloudSync && syncConfig.url && syncConfig.pin && syncConfig.autoSync) {
+        clearTimeout(syncDebounceTimer);
+        setSyncStatus('syncing', 'Syncing...');
+        syncDebounceTimer = setTimeout(() => {
+          pushToGoogleSheet(false);
+        }, 400);
       }
     }
 
@@ -1158,17 +1187,14 @@
 
       const netFlowEl = document.getElementById('kpi-net-cashflow');
       netFlowEl.textContent = `${netFlow > 0 ? '+' : ''}${formatLKR(netFlow, 0)}`;
-      netFlowEl.className = `mt-2 text-xl font-extrabold tabular-nums ${netFlow >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
+      netFlowEl.className = `mt-1.5 text-2xl font-extrabold tabular-nums ${netFlow >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
       document.getElementById('kpi-net-cashflow-usd').textContent = formatUSD(netFlow);
 
-      document.getElementById('kpi-assets').textContent = formatLKR(totalAssets, 2);
-      document.getElementById('kpi-assets-usd').textContent = `Assets: ${formatUSD(totalAssets)}`;
-
-      document.getElementById('kpi-liabilities').textContent = formatLKR(totalLiabilities, 2);
-      document.getElementById('kpi-liabilities-usd').textContent = `Debts: ${formatUSD(totalLiabilities)}`;
+      document.getElementById('kpi-assets').textContent = formatLKR(totalAssets, 0);
+      document.getElementById('kpi-liabilities').textContent = formatLKR(totalLiabilities, 0);
 
       document.getElementById('kpi-networth').textContent = formatLKR(netWorth, 2);
-      document.getElementById('kpi-networth-usd').textContent = `USD ${formatUSD(netWorth)}`;
+      document.getElementById('kpi-networth-usd').textContent = formatUSD(netWorth);
     }
 
     function setActivityFilter(type) {
@@ -1688,7 +1714,7 @@
 
     document.getElementById('month-filter').addEventListener('change', (e) => {
       state.selectedMonth = e.target.value;
-      renderAll(false);
+      renderAll(true);
     });
 
     // =========================================================================
@@ -1721,12 +1747,97 @@
 
     function openNextMonthModal() {
       openModal('next-month-modal');
-      const base = (state.selectedMonth && state.selectedMonth !== 'ALL') ? state.selectedMonth : '2026-11';
+      const base = (state.selectedMonth && state.selectedMonth !== 'ALL') ? state.selectedMonth : new Date().toISOString().slice(0, 7);
       const [yStr, mStr] = base.split('-');
       let y = Number(yStr);
       let m = Number(mStr) + 1;
       if (m > 12) { m = 1; y += 1; }
       document.getElementById('next-month-input').value = `${y}-${String(m).padStart(2, '0')}`;
+      renderRecurringRules();
+    }
+
+    function renderRecurringRules() {
+      const list = document.getElementById('recurring-rules-list');
+      if (!list) return;
+      if (!Array.isArray(state.recurring)) state.recurring = structuredClone(DEFAULT_STATE.recurring);
+
+      list.innerHTML = state.recurring.map((r, idx) => `
+        <div class="flex items-center justify-between gap-2 bg-white dark:bg-slate-900 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs">
+          <label class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer">
+            <input type="checkbox" ${r.enabled ? 'checked' : ''} onchange="toggleRecurringRule(${idx}, this.checked)" class="accent-indigo-600 rounded" />
+            <span class="truncate font-medium text-slate-800 dark:text-slate-100">${escapeHtml(r.title)}</span>
+          </label>
+          <span class="font-bold tabular-nums shrink-0 ${r.kind === 'INCOME' ? 'text-emerald-600' : 'text-rose-600'}">${r.kind === 'INCOME' ? '+' : '-'}${formatNum(r.amount, 0)}</span>
+          <button type="button" onclick="removeRecurringRule(${idx})" class="text-slate-400 hover:text-rose-500 px-1 cursor-pointer">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function toggleRecurringRule(idx, checked) {
+      if (state.recurring[idx]) state.recurring[idx].enabled = checked;
+      saveState(false);
+    }
+
+    function addRecurringItem() {
+      if (!Array.isArray(state.recurring)) state.recurring = [];
+      state.recurring.push({
+        id: `rec-${Date.now()}`,
+        kind: 'EXPENSE',
+        title: 'Monthly Subscription / Bill',
+        category: 'Other',
+        type: 'Needs',
+        amount: 2000,
+        enabled: true
+      });
+      renderRecurringRules();
+      saveState(false);
+    }
+
+    function removeRecurringRule(idx) {
+      state.recurring.splice(idx, 1);
+      renderRecurringRules();
+      saveState(false);
+    }
+
+    function quickLogEntry(kind, title, category, type, amount) {
+      const date = getDefaultEntryDate();
+      if (kind === 'INCOME') {
+        state.income.push({ id: `inc-${Date.now()}`, date, source: title, amount });
+      } else {
+        state.expenses.push({ id: `exp-${Date.now()}`, date, description: title, category, type, amount, notes: '1-Tap Quick Log' });
+      }
+      if (state.selectedMonth !== 'ALL' && !date.startsWith(state.selectedMonth)) {
+        state.selectedMonth = date.slice(0, 7);
+      }
+      renderAll();
+      showToast(`⚡ Logged ${title} (${formatLKR(amount, 0)})`);
+    }
+
+    function autoCategorizeExpense(text) {
+      const q = (text || '').toLowerCase();
+      const catEl = document.getElementById('expense-category');
+      const typeEl = document.getElementById('expense-type');
+      if (!catEl || !typeEl) return;
+
+      if (/\b(uber|pickme|bus|train|petrol|fuel|diesel|parking)\b/.test(q)) {
+        catEl.value = 'Transport & Fuel';
+        typeEl.value = 'Needs';
+      } else if (/\b(lunch|dinner|breakfast|food|rice|kottu|coffee|tea|snack|burger|pizza)\b/.test(q)) {
+        catEl.value = 'Food & Drinks';
+        typeEl.value = /\b(coffee|snack|burger|pizza)\b/.test(q) ? 'Wants' : 'Needs';
+      } else if (/\b(beer|drink|movie|cinema|game|party|club|spotify|netflix)\b/.test(q)) {
+        catEl.value = 'Entertainment & Leisure';
+        typeEl.value = 'Wants';
+      } else if (/\b(saving|cse|stock|invest|gold|unit trust|fd)\b/.test(q)) {
+        catEl.value = 'Investments and saving';
+        typeEl.value = 'Needs';
+      } else if (/\b(loan|installment|bank|fee|interest|card)\b/.test(q)) {
+        catEl.value = 'Bank & Financial Fees';
+        typeEl.value = 'Needs';
+      } else if (/\b(lent|lend|borrow)\b/.test(q)) {
+        catEl.value = 'Lending / Loans';
+        typeEl.value = 'Wants';
+      }
     }
 
     function executeMonthRollover(mode) {
@@ -1743,6 +1854,30 @@
         closeAllModals();
         renderAll();
         showToast(`Cleared monthly logs & started ${targetYM} at LKR 0`);
+      } else if (mode === 'auto') {
+        const rules = (state.recurring || []).filter(r => r.enabled);
+        let addedCount = 0;
+        rules.forEach((r, idx) => {
+          const entryDate = `${targetYM}-01`;
+          if (r.kind === 'INCOME') {
+            state.income.push({ id: `inc-rec-${Date.now()}-${idx}`, date: entryDate, source: r.title, amount: Number(r.amount) || 0 });
+          } else {
+            state.expenses.push({
+              id: `exp-rec-${Date.now()}-${idx}`,
+              date: entryDate,
+              description: r.title,
+              category: r.category || 'Other',
+              type: r.type || 'Needs',
+              amount: Number(r.amount) || 0,
+              notes: 'Auto-recurring'
+            });
+          }
+          addedCount++;
+        });
+        state.selectedMonth = targetYM;
+        closeAllModals();
+        renderAll();
+        showToast(`Started ${targetYM} & auto-inserted ${addedCount} recurring items!`);
       } else {
         state.selectedMonth = targetYM;
         closeAllModals();
@@ -2472,7 +2607,7 @@
       try {
         setSyncStatus('syncing', 'Pulling...');
         const sep = syncConfig.url.includes('?') ? '&' : '?';
-        const endpoint = `${syncConfig.url}${sep}action=getAll&token=${encodeURIComponent(syncConfig.pin)}`;
+        const endpoint = `${syncConfig.url}${sep}action=getAll&token=${encodeURIComponent(syncConfig.pin)}&_t=${Date.now()}`;
         const res = await fetch(endpoint);
         const json = await res.json();
 
@@ -2481,16 +2616,29 @@
         }
 
         const remote = json.data || {};
-        if (Array.isArray(remote.income)) state.income = remote.income;
-        if (Array.isArray(remote.expenses)) state.expenses = remote.expenses;
-        if (Array.isArray(remote.stocks) && remote.stocks.length > 0) state.stocks = remote.stocks;
-        if (Array.isArray(remote.assets) && remote.assets.length > 0) state.assets = remote.assets;
-        if (Array.isArray(remote.liabilities) && remote.liabilities.length > 0) state.liabilities = remote.liabilities;
-        if (remote.usdRate) state.usdRate = Number(remote.usdRate);
-        if (remote.tuition && Array.isArray(remote.tuition.grades)) state.tuition = remote.tuition;
-        if (remote.pipeline && Array.isArray(remote.pipeline.incomeToCome)) state.pipeline = remote.pipeline;
-        if (Array.isArray(remote.quickNotes)) state.quickNotes = remote.quickNotes;
-        if (Array.isArray(remote.dadFundBreakdown)) state.dadFundBreakdown = remote.dadFundBreakdown;
+        // Only overwrite local arrays if remote sheet actually has initialized data
+        const hasRemoteData = (Array.isArray(remote.income) && remote.income.length > 0) ||
+                              (Array.isArray(remote.expenses) && remote.expenses.length > 0) ||
+                              (Array.isArray(remote.stocks) && remote.stocks.length > 0);
+
+        if (hasRemoteData) {
+          if (Array.isArray(remote.income)) state.income = remote.income;
+          if (Array.isArray(remote.expenses)) state.expenses = remote.expenses;
+          if (Array.isArray(remote.stocks) && remote.stocks.length > 0) state.stocks = remote.stocks;
+          if (Array.isArray(remote.assets) && remote.assets.length > 0) state.assets = remote.assets;
+          if (Array.isArray(remote.liabilities) && remote.liabilities.length > 0) state.liabilities = remote.liabilities;
+          if (remote.usdRate) state.usdRate = Number(remote.usdRate);
+          if (remote.selectedMonth) state.selectedMonth = remote.selectedMonth;
+          if (remote.tuition && Array.isArray(remote.tuition.grades)) state.tuition = remote.tuition;
+          if (remote.pipeline && Array.isArray(remote.pipeline.incomeToCome)) state.pipeline = remote.pipeline;
+          if (Array.isArray(remote.quickNotes)) state.quickNotes = remote.quickNotes;
+          if (Array.isArray(remote.dadFundBreakdown)) state.dadFundBreakdown = remote.dadFundBreakdown;
+          if (Array.isArray(remote.recurring) && remote.recurring.length > 0) state.recurring = remote.recurring;
+        } else if (silent) {
+          // Sheet is empty on first connect — push local state up so sheet gets populated!
+          pushToGoogleSheet(false);
+          return;
+        }
 
         syncConfig.lastSynced = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         persistSyncConfig();
@@ -2498,7 +2646,7 @@
         if (lastEl) lastEl.textContent = syncConfig.lastSynced;
 
         renderAll(false);
-        setSyncStatus('connected', 'Connected');
+        setSyncStatus('connected', 'Synced');
         if (!silent) {
           closeAllModals();
           showToast('Synced latest data from Google Sheet!');
@@ -2519,7 +2667,13 @@
         return;
       }
 
+      if (isPushingToCloud) {
+        pendingCloudPush = true;
+        return;
+      }
+
       try {
+        isPushingToCloud = true;
         setSyncStatus('syncing', 'Syncing...');
         const res = await fetch(syncConfig.url, {
           method: 'POST',
@@ -2540,7 +2694,7 @@
         const lastEl = document.getElementById('sync-last-time');
         if (lastEl) lastEl.textContent = syncConfig.lastSynced;
 
-        setSyncStatus('connected', 'Connected');
+        setSyncStatus('connected', 'Synced');
         if (manual) {
           closeAllModals();
           showToast('All data pushed to Google Sheet!');
@@ -2549,6 +2703,12 @@
         console.error(err);
         setSyncStatus('error', 'Sync Error');
         if (manual) showToast(`Push failed: ${err.message}`, 'error');
+      } finally {
+        isPushingToCloud = false;
+        if (pendingCloudPush) {
+          pendingCloudPush = false;
+          pushToGoogleSheet(false);
+        }
       }
     }
 
@@ -2558,7 +2718,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       renderAll(false);
       if (syncConfig.url && syncConfig.pin) {
-        setSyncStatus('connected', 'Connected');
+        setSyncStatus('connected', 'Synced');
         pullFromGoogleSheet(true);
       } else {
         setSyncStatus('local', 'Local Mode');
